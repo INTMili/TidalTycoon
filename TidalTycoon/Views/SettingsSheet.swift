@@ -21,7 +21,7 @@ struct SettingsSheet: View {
                     Toggle("Vibration", isOn: $store.hapticsOn)
                     Toggle("Reminders", isOn: $store.remindersOn)
                 } footer: {
-                    Text("Sounds follow your phone's silent switch and never stop your music. Reminders tell you when your tide surge is ready and when your managers' vaults are full.")
+                    Text("Sounds follow your phone's silent switch and never stop your music. Reminders tell you when your tide surge and daily chest are ready, and when your managers' vaults are full.")
                 }
                 Section {
                     // Explicit color: the app-wide ink foreground style would otherwise win over the destructive red.

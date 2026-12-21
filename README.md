@@ -67,7 +67,8 @@ web/index.html                Playable web version
 tools/sim.js                  Simulates a player to check pacing
 tools/render-assets.js        Re-renders the sprites and icon from the SVG art in web/index.html
 tools/make-sounds.py          Re-synthesizes the sound effects
-tools/ci-screenshots.sh       Builds, tests and screenshots the app in a simulator (used by CI)
+tools/ci-screenshots.sh       Builds the app and screenshots it in a simulator (used by CI)
+tools/publish-screenshots.sh  Puts those screenshots on the screenshots branch (used by CI)
 .github/workflows/ci.yml      Runs all of that on a GitHub macOS machine for every push
 ```
 
@@ -79,7 +80,7 @@ tools/ci-screenshots.sh       Builds, tests and screenshots the app in a simulat
 
 **Add a business.** Add a `BusinessSpec` to `Balance.businesses`. Draw a 64×64 `<symbol id="s-yourid">` in `web/index.html`, then run `node tools/render-assets.js && python3 tools/flatten-icon.py` (needs Node with Playwright, and Python with Pillow). Finally, give it a spot in `UnderseaScene.placements`. Existing saves pick up the new business automatically.
 
-**Check a change without a Mac.** Every push runs the CI workflow on a GitHub macOS machine. It runs the tests, builds the app, and takes screenshots of every screen. The latest screenshots are on the [`screenshots` branch](../../tree/screenshots), which you can view right on GitHub; they're also attached to each run's page under **Actions**.
+**Check a change without a Mac.** Every push runs the CI workflow on a GitHub macOS machine. It runs the tests, builds the app, and takes screenshots of every screen. The latest screenshots of each branch are on the [`screenshots` branch](../../tree/screenshots), which you can view right on GitHub; they're also attached to each run's page under **Actions**.
 
 **Take screenshots yourself.** Debug builds accept `-startTab managers` (or `upgrades`, `tide`) and `-openSheet achievements` (or `settings`) as launch arguments. Set them in Xcode under **Product ▸ Scheme ▸ Edit Scheme ▸ Run ▸ Arguments**. `tools/ci-screenshots.sh` shows how to seed a save and capture each screen, which is also a head start on App Store screenshots.
 

@@ -37,26 +37,14 @@ jobs:
           path: screenshots/
           if-no-files-found: ignore
 
-      # The same screenshots on a branch, so they can be seen on GitHub (even on a phone)
-      # without downloading a zip. The branch holds one commit and is overwritten each time.
+      # The same screenshots on a branch, one folder per source branch, so they can be seen
+      # on GitHub (even on a phone) without downloading a zip.
       - name: Put the screenshots on the screenshots branch
         if: github.event_name == 'push'
         shell: bash
         env:
           TOKEN: ${{ github.token }}
-        run: |
-          dir="$RUNNER_TEMP/shots"
-          rm -rf "$dir" && mkdir -p "$dir" && cp screenshots/*.png "$dir"/
-          cd "$dir"
-          {
-            echo "# Latest screenshots"
-            echo
-            echo "Taken by the CI workflow in an iPhone simulator, from \`${GITHUB_REF_NAME}\` at ${GITHUB_SHA::7}. Each new push replaces this branch."
-            echo
-            for f in *.png; do echo "<img src=\"$f\" width=\"240\" alt=\"${f%.png}\">"; done
-          } > README.md
-          git init -q -b screenshots
-          git add -A
-          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
-            commit -q -m "Screenshots of ${GITHUB_SHA::7} (${GITHUB_REF_NAME})"
-          git push -q -f "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" screenshots
+        run: >
+          tools/publish-screenshots.sh screenshots
+          "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          "$GITHUB_REF_NAME" "$GITHUB_SHA"
