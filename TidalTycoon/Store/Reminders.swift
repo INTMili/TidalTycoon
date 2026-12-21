@@ -2,7 +2,7 @@ import UserNotifications
 import TycoonCore
 
 /// Local notifications that bring the player back: when the tide surge recharges,
-/// and when managers have earned all they can while the app is closed.
+/// when the daily chest is ready again, and when managers have earned all they can while the app is closed.
 @MainActor
 enum Reminders {
     /// Shows the system prompt the first time; afterwards it returns at once.
@@ -21,6 +21,14 @@ enum Reminders {
                 title: "Your tide surge is ready",
                 body: "Double every profit for \(Int(Balance.surgeDuration / 60)) minutes.",
                 after: state.surgeCooldownRemaining)
+        }
+        let now = Date()
+        if state.lastChestOpened != nil, state.chestReadyIn(now: now) > 0 {
+            let day = state.nextChestStreak(now: now.addingTimeInterval(state.chestReadyIn(now: now)))
+            add(to: center, id: "chest-ready",
+                title: "Your tide chest is ready",
+                body: day > 1 ? "Open it today for day \(day) of your streak." : "Open it for free coins.",
+                after: state.chestReadyIn(now: now))
         }
         if state.hasManager.contains(true) {
             add(to: center, id: "vaults-full",

@@ -64,7 +64,10 @@ json.dump({
     "hasManager": [True, True, True, True, False, False, False, False],
     "running": [False] * 8, "progress": [0] * 8, "upgrades": ["kelp1", "shell1"],
     "achievements": ["shells-100", "first-manager", "earn-1m"],
-    "lastSaved": time.time() - 978307200 - ago,  # seconds since 2001-01-01, Foundation's default
+    # Dates are seconds since 2001-01-01, Foundation's default.
+    # A chest opened a day ago, on day 2 of a streak: the Build tab shows "Day 3 streak".
+    "lastChestOpened": time.time() - 978307200 - 24 * 3600, "chestStreak": 2,
+    "lastSaved": time.time() - 978307200 - ago,
 }, open(path, "w"))
 PY
 }

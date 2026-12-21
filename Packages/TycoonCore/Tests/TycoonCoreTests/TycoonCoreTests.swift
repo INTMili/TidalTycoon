@@ -258,6 +258,76 @@ final class AchievementTests: XCTestCase {
     }
 }
 
+final class ChestTests: XCTestCase {
+    let start = Date(timeIntervalSinceReferenceDate: 800_000_000)
+    func hours(_ h: Double) -> Date { start.addingTimeInterval(h * 3600) }
+
+    func testFirstChestIsReadyAndWorthTheMinimum() {
+        var s = GameState(now: start)
+        XCTAssertTrue(s.isChestReady(now: start))
+        XCTAssertEqual(s.nextChestStreak(now: start), 1)
+        XCTAssertEqual(s.openChest(now: start), Balance.chestMinimum)
+        XCTAssertEqual(s.cash, Balance.chestMinimum)
+        XCTAssertEqual(s.earnedThisTide, Balance.chestMinimum)
+        XCTAssertFalse(s.isChestReady(now: start))
+        XCTAssertNil(s.openChest(now: hours(19)), "not ready again yet")
+        XCTAssertEqual(s.chestReadyIn(now: hours(19)), 3600, accuracy: 1e-6)
+    }
+
+    func testRewardIsManagerIncomeWithoutTheSurge() {
+        var s = GameState(now: start)
+        s.owned[0] = 100
+        s.hasManager[0] = true
+        let income = s.idleIncomePerSecond * Balance.chestIncomeSeconds
+        XCTAssertGreaterThan(income, Balance.chestMinimum)
+        s.startSurge()
+        XCTAssertEqual(s.chestReward(now: start), income, accuracy: 1e-6)
+    }
+
+    func testStreakGrowsDailyAndCaps() {
+        var s = GameState(now: start)
+        for day in 1...9 {
+            let now = hours(Double(day - 1) * 24)
+            XCTAssertEqual(s.nextChestStreak(now: now), min(day, Balance.chestMaxStreak))
+            let expected = Balance.chestMinimum * (1 + Balance.chestStreakBonus * Double(min(day, Balance.chestMaxStreak) - 1))
+            XCTAssertEqual(s.openChest(now: now) ?? -1, expected, accuracy: 1e-9)
+        }
+        XCTAssertEqual(s.chestStreak, Balance.chestMaxStreak)
+    }
+
+    func testMissingADayStartsTheStreakOver() {
+        var s = GameState(now: start)
+        s.openChest(now: start)
+        s.openChest(now: hours(24))
+        XCTAssertEqual(s.chestStreak, 2)
+        XCTAssertEqual(s.nextChestStreak(now: hours(24 + 48)), 3, "48 hours later still counts")
+        XCTAssertEqual(s.nextChestStreak(now: hours(24 + 49)), 1)
+    }
+
+    func testClockGoingBackwardsDoesNotLockTheChest() {
+        var s = GameState(now: start)
+        s.openChest(now: start)
+        XCTAssertTrue(s.isChestReady(now: hours(-5)))
+    }
+
+    func testChestSurvivesHighTideAndOldSaves() throws {
+        var s = GameState(now: start)
+        s.openChest(now: start)
+        s.earn(4e9)
+        s.rideHighTide(now: hours(1))
+        XCTAssertEqual(s.lastChestOpened, start)
+        XCTAssertEqual(s.chestStreak, 1)
+
+        let roundTrip = try JSONDecoder().decode(GameState.self, from: JSONEncoder().encode(s))
+        XCTAssertEqual(roundTrip.lastChestOpened, start)
+        XCTAssertEqual(roundTrip.chestStreak, 1)
+
+        let old = try JSONDecoder().decode(GameState.self, from: Data(#"{"version":1,"cash":5}"#.utf8))
+        XCTAssertNil(old.lastChestOpened)
+        XCTAssertTrue(old.isChestReady(now: start))
+    }
+}
+
 final class FormatTests: XCTestCase {
     func testNumbers() {
         XCTAssertEqual(Format.number(0), "0")

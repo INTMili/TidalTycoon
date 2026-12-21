@@ -6,6 +6,7 @@ struct BusinessesView: View {
 
     var body: some View {
         let visible = store.state.visibleBusinessCount
+        let now = Date() // the store publishes every frame, so this stays current
         ScrollView {
             VStack(spacing: 10) {
                 SectionHeader(title: "Businesses")
@@ -17,11 +18,17 @@ struct BusinessesView: View {
                 .pickerStyle(.segmented)
                 .padding(.bottom, 4)
 
+                if store.state.isChestReady(now: now) {
+                    ChestCard()
+                }
                 ForEach(0..<visible, id: \.self) { index in
                     BusinessRow(index: index)
                 }
                 if visible < Balance.businesses.count {
                     TeaserRow(text: "\(Balance.businesses.count - visible) more businesses lie deeper")
+                }
+                if !store.state.isChestReady(now: now) {
+                    TeaserRow(text: "Next tide chest in " + Format.duration(store.state.chestReadyIn(now: now)))
                 }
             }
             .padding(16)
@@ -51,6 +58,12 @@ struct BusinessRow: View {
             }
             .buttonStyle(PressableStyle())
             .disabled(owned == 0)
+            .overlay {
+                if let pop = store.milestonePops[index] {
+                    MilestoneBurst()
+                        .id(pop.id)
+                }
+            }
             .overlay(alignment: .top) {
                 if let pop = store.payoutPops[index] {
                     FloatingAmount(text: "+" + Format.number(pop.amount))

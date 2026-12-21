@@ -131,6 +131,33 @@ extension GameState {
     public var affordableUpgradeCount: Int {
         Balance.upgrades.filter { !upgrades.contains($0.id) && cash >= $0.cost }.count
     }
+
+    // MARK: Daily tide chest
+
+    /// Seconds until the next chest can be opened; 0 when it's ready.
+    /// If the clock has gone backwards since the last chest, it's ready rather than stuck.
+    public func chestReadyIn(now: Date) -> Double {
+        guard let last = lastChestOpened else { return 0 }
+        let elapsed = now.timeIntervalSince(last)
+        guard elapsed >= 0 else { return 0 }
+        return Swift.max(0, Balance.chestInterval - elapsed)
+    }
+
+    public func isChestReady(now: Date) -> Bool { chestReadyIn(now: now) <= 0 }
+
+    /// Which day of the streak the next chest counts as: the streak goes on if the last chest
+    /// was opened recently enough, and starts over at day 1 if not.
+    public func nextChestStreak(now: Date) -> Int {
+        guard let last = lastChestOpened, now.timeIntervalSince(last) <= Balance.chestStreakWindow else { return 1 }
+        return Swift.min(chestStreak + 1, Balance.chestMaxStreak)
+    }
+
+    /// Coins in the next chest: some minutes of manager income, plus the streak bonus.
+    public func chestReward(now: Date) -> Double {
+        let income = idleIncomePerSecond / surgeMultiplier * Balance.chestIncomeSeconds
+        let streak = Double(nextChestStreak(now: now) - 1)
+        return Swift.max(income, Balance.chestMinimum) * (1 + Balance.chestStreakBonus * streak)
+    }
 }
 
 // MARK: - Changing the state
@@ -195,6 +222,17 @@ extension GameState {
         let new = Balance.achievements.filter { !achievements.contains($0.id) && $0.isMet(snapshot) }
         for achievement in new { achievements.insert(achievement.id) }
         return new
+    }
+
+    /// Opens the daily tide chest if it's ready. Returns the coins it held, or `nil` if it isn't ready.
+    @discardableResult
+    public mutating func openChest(now: Date = Date()) -> Double? {
+        guard isChestReady(now: now) else { return nil }
+        let reward = chestReward(now: now)
+        chestStreak = nextChestStreak(now: now)
+        lastChestOpened = now
+        earn(reward)
+        return reward
     }
 
     /// Starts a tide surge if one is ready.
@@ -278,6 +316,8 @@ extension GameState {
         fresh.achievements = achievements
         fresh.surgesStarted = surgesStarted
         fresh.tidesRidden = tidesRidden + 1
+        fresh.lastChestOpened = lastChestOpened
+        fresh.chestStreak = chestStreak
         self = fresh
         return gained
     }

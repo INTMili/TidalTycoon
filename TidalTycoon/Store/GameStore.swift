@@ -14,6 +14,11 @@ struct PayoutPop: Identifiable, Equatable {
     let amount: Double
 }
 
+/// A business that just reached a milestone, for the burst on its tile.
+struct MilestonePop: Identifiable, Equatable {
+    let id = UUID()
+}
+
 struct Toast: Identifiable, Equatable {
     let id = UUID()
     let message: String
@@ -29,6 +34,7 @@ final class GameStore: ObservableObject {
     @Published var welcomeBack: WelcomeBack?
     @Published private(set) var toast: Toast?
     @Published private(set) var payoutPops: [Int: PayoutPop] = [:]
+    @Published private(set) var milestonePops: [Int: MilestonePop] = [:]
     /// Bumped on every purchase and milestone so views can play haptics.
     @Published private(set) var purchaseCount = 0
     @Published private(set) var celebrationCount = 0
@@ -155,6 +161,7 @@ final class GameStore: ObservableObject {
                 show("\(Balance.businesses[i].name) is open for business")
             case .milestone(let i, let count):
                 celebrationCount += 1
+                milestonePops[i] = MilestonePop()
                 show("\(Balance.businesses[i].name) reached \(count): profit ×2")
             }
         }
@@ -173,6 +180,16 @@ final class GameStore: ObservableObject {
         purchaseCount += 1
         sounds.play(.buy)
         show("\(upgrade.name): \(upgrade.detail.lowercased())")
+    }
+
+    func openChest() {
+        let now = Date()
+        let day = state.nextChestStreak(now: now)
+        guard let reward = state.openChest(now: now) else { return }
+        celebrationCount += 1
+        sounds.play(.milestone)
+        if remindersOn { Reminders.requestPermission() }
+        show("Tide chest: +\(Format.number(reward))" + (day > 1 ? " (day \(day) streak)" : ""))
     }
 
     func startSurge() {

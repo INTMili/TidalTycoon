@@ -147,6 +147,36 @@ struct FloatingAmount: View {
     }
 }
 
+/// A ring of gold sparks that bursts off a business tile when it reaches a milestone.
+struct MilestoneBurst: View {
+    @State private var burst = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        ZStack {
+            Circle()
+                .strokeBorder(Theme.gold, lineWidth: burst ? 1 : 5)
+                .scaleEffect(reduceMotion ? 1 : (burst ? 1.7 : 0.7))
+            if !reduceMotion {
+                ForEach(0..<8, id: \.self) { k in
+                    Circle()
+                        .fill(Theme.gold)
+                        .frame(width: 7, height: 7)
+                        .offset(y: burst ? -62 : -26)
+                        .rotationEffect(.degrees(Double(k) * 45 + 22.5))
+                }
+            }
+        }
+        .frame(width: 72, height: 72)
+        .opacity(burst ? 0 : 1)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+        .onAppear {
+            withAnimation(.easeOut(duration: reduceMotion ? 0.4 : 0.8)) { burst = true }
+        }
+    }
+}
+
 /// Small aqua "Hired" / "Owned" label that takes the price button's place.
 struct DoneLabel: View {
     let text: String

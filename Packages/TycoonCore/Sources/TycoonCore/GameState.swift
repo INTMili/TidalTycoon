@@ -24,6 +24,9 @@ public struct GameState: Codable, Equatable, Sendable {
     public var achievements: Set<String>
     public var surgesStarted: Int
     public var tidesRidden: Int
+    /// When the last daily tide chest was opened, and which day of the streak it was. Kept through high tides.
+    public var lastChestOpened: Date?
+    public var chestStreak: Int
     public var lastSaved: Date
 
     /// A new game: one shell stall and no cash.
@@ -44,6 +47,8 @@ public struct GameState: Codable, Equatable, Sendable {
         achievements = []
         surgesStarted = 0
         tidesRidden = 0
+        lastChestOpened = nil
+        chestStreak = 0
         lastSaved = now
     }
 
@@ -55,6 +60,7 @@ public struct GameState: Codable, Equatable, Sendable {
         case owned, hasManager, running, progress, upgrades, lastSaved
         case surgeRemaining, surgeCooldownRemaining
         case achievements, surgesStarted, tidesRidden
+        case lastChestOpened, chestStreak
     }
 
     public init(from decoder: Decoder) throws {
@@ -76,6 +82,8 @@ public struct GameState: Codable, Equatable, Sendable {
         achievements = (try c.decodeIfPresent(Set<String>.self, forKey: .achievements) ?? []).intersection(knownAchievements)
         surgesStarted = try c.decodeIfPresent(Int.self, forKey: .surgesStarted) ?? 0
         tidesRidden = try c.decodeIfPresent(Int.self, forKey: .tidesRidden) ?? 0
+        lastChestOpened = try c.decodeIfPresent(Date.self, forKey: .lastChestOpened)
+        chestStreak = try c.decodeIfPresent(Int.self, forKey: .chestStreak) ?? 0
         lastSaved = try c.decodeIfPresent(Date.self, forKey: .lastSaved) ?? Date()
     }
 
@@ -96,6 +104,8 @@ public struct GameState: Codable, Equatable, Sendable {
         try c.encode(achievements.sorted(), forKey: .achievements)
         try c.encode(surgesStarted, forKey: .surgesStarted)
         try c.encode(tidesRidden, forKey: .tidesRidden)
+        try c.encodeIfPresent(lastChestOpened, forKey: .lastChestOpened)
+        try c.encode(chestStreak, forKey: .chestStreak)
         try c.encode(lastSaved, forKey: .lastSaved)
     }
 

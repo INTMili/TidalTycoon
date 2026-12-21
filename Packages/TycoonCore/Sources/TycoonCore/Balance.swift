@@ -59,6 +59,19 @@ public enum Balance {
     /// Counted from the moment a surge starts.
     public static let surgeCooldown: Double = 4 * 3600
 
+    /// Daily tide chest: free coins once a day, more for opening it on consecutive days.
+    /// Ready again this long after the last one was opened.
+    public static let chestInterval: Double = 20 * 3600
+    /// Opening the next chest within this long of the last one continues the streak.
+    public static let chestStreakWindow: Double = 48 * 3600
+    /// A chest is worth this many seconds of manager income (without the surge)...
+    public static let chestIncomeSeconds: Double = 30 * 60
+    /// ...and never less than this, so it helps before the first manager too.
+    public static let chestMinimum: Double = 50
+    /// Each day of streak after the first adds this much, up to `chestMaxStreak` days.
+    public static let chestStreakBonus: Double = 0.25
+    public static let chestMaxStreak = 7
+
     public static let upgrades: [UpgradeSpec] = {
         var list: [UpgradeSpec] = []
         let tiers: [Double] = [1e3, 1e6, 1e9]
