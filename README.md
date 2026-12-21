@@ -2,7 +2,9 @@
 
 An idle tycoon game for iPhone, set under the sea. You start by selling shells and grow into a sunken city. Along the way you hire managers to run each business, buy profit upgrades, and ride the *high tide* to restart with moonstones that boost every profit.
 
-![The web demo mid-game](docs/screenshot.png)
+![The iPhone app: the Build tab, the High tide tab and the achievements list](docs/ios-screens.png)
+
+*Screenshots from the iPhone simulator, taken by CI.*
 
 The repo holds two builds of the same game:
 
