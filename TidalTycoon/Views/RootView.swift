@@ -87,6 +87,7 @@ struct SceneHeader: View {
                 } label: {
                     HStack(spacing: 4) {
                         Image(systemName: "trophy.fill")
+                            .symbolEffect(.bounce, value: state.achievements.count)
                         Text("\(state.achievements.count)/\(Balance.achievements.count)")
                             .monospacedDigit()
                     }

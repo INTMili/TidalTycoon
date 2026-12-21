@@ -28,6 +28,9 @@ p{margin:0}
 .brandrow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:-10px 0 -10px}
 .trophy{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 4px 0 10px;color:var(--gold);font:700 15px Fredoka,sans-serif}
 .trophy svg{width:20px;height:20px}
+.trophy svg.bounce{animation:bounce .6s cubic-bezier(.3,1.6,.5,1)}
+@keyframes bounce{0%{transform:scale(1)}35%{transform:scale(1.45) rotate(-10deg)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.trophy svg.bounce{animation:none}}
 .achs{display:grid;gap:8px;width:100%;max-height:52vh;overflow-y:auto;text-align:left}
 .ach{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px;border-radius:16px;background:var(--deep);color:#7fb2b6}
 .ach svg{width:40px;height:40px;padding:8px;border-radius:50%;background:#0a3a4a}
@@ -356,6 +359,7 @@ function unlock(){
   S.ach.push(...got.map(a=>a.id));
   toast(`Achievement: ${got[0].name}${got.length>1?` and ${got.length-1} more`:''} (${pct(got.length*ACH_BONUS)} profit)`);
   drawTrophy();
+  const t=document.querySelector('.trophy svg'); t.classList.remove('bounce'); void t.offsetWidth; t.classList.add('bounce');
 }
 function drawTrophy(){ setT($('trophyN'), S.ach.length+'/'+ACH.length); }
 function showAch(){
