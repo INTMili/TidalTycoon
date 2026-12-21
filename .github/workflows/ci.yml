@@ -22,7 +22,7 @@ jobs:
         working-directory: Packages/TycoonCore
         run: swift test
 
-      - name: Build the app, test on a simulator, take screenshots
+      - name: Build the app and take simulator screenshots
         shell: bash
         run: tools/ci-screenshots.sh screenshots
 

@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Builds the app for an iPhone simulator, runs the tests, then launches the app
+# Builds the app for an iPhone simulator, then launches it
 # with a few saves and screenshots each screen. Runs on macOS (used by CI).
+# The game-rule tests run separately: cd Packages/TycoonCore && swift test
 # Usage: tools/ci-screenshots.sh [output-folder]
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -34,11 +35,6 @@ xcrun simctl bootstatus "$UDID" -b
 echo "::group::Build app"
 xcodebuild -project TidalTycoon.xcodeproj -scheme TidalTycoon -destination "id=$UDID" \
   -derivedDataPath "$DERIVED" build CODE_SIGNING_ALLOWED=NO -quiet
-echo "::endgroup::"
-
-echo "::group::Run tests on the simulator"
-xcodebuild -project TidalTycoon.xcodeproj -scheme TidalTycoon -destination "id=$UDID" \
-  -derivedDataPath "$DERIVED" test CODE_SIGNING_ALLOWED=NO -quiet
 echo "::endgroup::"
 
 xcrun simctl install "$UDID" "$DERIVED/Build/Products/Debug-iphonesimulator/TidalTycoon.app"
