@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tidal Tycoon</title>
+<meta name="claude:search" content="Tidal Tycoon is an idle tycoon game set under the sea. You sell shells, then open kelp farms, pearl divers, reef tours, a sub dock, a deep lab, a glow plant and a sunken city, hire managers to run them, buy profit upgrades and reset at high tide for moonstones that boost income. It has a deep teal underwater scene with drawn sprites, coral buttons and a phone-friendly business list, like classic clicker and incremental games.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#05303f;--deep:#042431;--panel:#0a4557;--panel2:#0e5368;--line:#17677d;--ink:#eaf8f7;--soft:#a5d3d3;--aqua:#5fd4c4;--coral:#ff7a59;--coral2:#ff9b80;--onCoral:#2a0c04;--gold:#ffc83d}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Nunito,"Avenir Next",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+h1,h2,h3,.num{font-family:Fredoka,"Avenir Next Rounded","Arial Rounded MT Bold",system-ui,sans-serif;font-weight:600;line-height:1.05;margin:0}
+p{margin:0}
+
+.app{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr)}
+.stage{position:relative;height:clamp(230px,40vh,340px);overflow:hidden;background:#0b6d85}
+.stage>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.stage::before{content:"";position:absolute;inset:0 0 auto;height:65%;background:linear-gradient(#042431e0,#04243100);z-index:1;pointer-events:none}
+.hud{position:absolute;z-index:2;top:0;left:0;right:0;padding:max(16px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) 0 max(18px,env(safe-area-inset-left))}
+.brand{font:700 15px/1 Fredoka,system-ui,sans-serif;color:var(--aqua)}
+.cash{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:clamp(36px,9vw,50px)}
+.cash svg{width:.75em;height:.75em;flex:none}
+.rate{margin-top:6px;color:var(--soft);font-weight:700}
+.rate b{color:var(--ink)}
+.side{display:none}
+
+.panel{padding:0 max(16px,env(safe-area-inset-right)) max(28px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.tabs{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:0 -16px;padding:10px 16px;background:var(--bg)}
+.tabs button{position:relative;min-height:44px;border-radius:14px;font-weight:800;font-size:15px;color:var(--soft);background:var(--deep)}
+.tabs button[aria-selected=true]{background:var(--aqua);color:#032a33}
+.tabs i{position:absolute;top:-4px;right:-2px;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--coral);color:var(--onCoral);font:800 12px/20px Nunito,sans-serif;font-style:normal}
+.tabs i:empty{display:none}
+
+.bar-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:6px 0 12px}
+.bar-row h2{font-size:22px}
+.modes{display:flex;gap:4px;background:var(--deep);padding:4px;border-radius:14px}
+.modes button{min-width:46px;min-height:36px;padding:0 10px;border-radius:10px;font-weight:800;font-size:14px;color:var(--soft)}
+.modes button[aria-pressed=true]{background:var(--panel2);color:var(--ink)}
+
+.list{display:grid;gap:10px}
+.card{display:grid;grid-template-columns:72px minmax(0,1fr) auto;align-items:center;gap:12px;padding:10px;border-radius:20px;background:var(--panel)}
+.tile{position:relative;width:72px;height:72px;border-radius:18px;background:radial-gradient(circle at 35% 30%,#1b8aa3,#0b5468 70%);display:grid;place-items:center}
+.tile svg{width:58px;height:58px}
+.tile .n{position:absolute;bottom:-6px;left:50%;transform:translateX(-50%);padding:0 8px;border-radius:9px;background:var(--deep);font:700 13px/20px Fredoka,sans-serif;white-space:nowrap}
+.tile.idle{box-shadow:0 0 0 3px var(--gold)}
+.tile.pop{animation:pop .25s ease-out}
+@keyframes pop{50%{transform:scale(.9)}}
+.tile.locked svg{opacity:.25}
+.mid{display:grid;gap:6px}
+.top{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.top b{font-weight:800;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top span{font:600 15px Fredoka,sans-serif;color:var(--gold);white-space:nowrap}
+.prog{position:relative;height:22px;border-radius:11px;background:var(--deep);overflow:hidden}
+.prog i{position:absolute;inset:0 auto 0 0;width:0;background:linear-gradient(90deg,#3cb8b0,var(--aqua));border-radius:11px}
+.prog span{position:absolute;inset:0;display:flex;align-items:center;justify-content:flex-end;padding:0 10px;font-size:13px;font-weight:800;color:var(--ink)}
+.ms{font-size:13px;color:var(--soft);font-weight:700}
+.buy{min-width:92px;min-height:56px;padding:6px 10px;border-radius:16px;background:var(--coral);color:var(--onCoral);display:grid;justify-items:center;line-height:1.1}
+.buy small{font-size:13px;font-weight:800}
+.buy span{font:700 17px Fredoka,sans-serif}
+.buy:disabled{background:var(--panel2);color:#7fb2b6;cursor:default}
+.buy.done{background:none;color:var(--aqua)}
+.desc{font-size:14px;color:var(--soft)}
+.more{padding:14px;text-align:center;color:var(--soft);font-weight:700;border:2px dashed var(--line);border-radius:20px}
+details summary{cursor:pointer;color:var(--soft);font-weight:800;padding:14px 4px;min-height:44px}
+
+.tide{display:grid;gap:14px}
+.moon{display:grid;grid-template-columns:96px minmax(0,1fr);gap:16px;align-items:center;padding:18px;border-radius:24px;background:linear-gradient(135deg,#0d3d63,#123a5c)}
+.moon svg{width:96px;height:96px}
+.moon h2{font-size:clamp(30px,7vw,40px)}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stat{padding:14px;border-radius:18px;background:var(--panel)}
+.stat p:first-child{font-size:13px;color:var(--soft);font-weight:700}
+.stat .num{font-size:24px;margin-top:4px}
+.big{min-height:56px;border-radius:18px;background:var(--gold);color:#2b1d00;font:700 19px Fredoka,sans-serif;padding:0 18px}
+.big:disabled{background:var(--panel2);color:#7fb2b6}
+.ghostbtn{min-height:44px;color:var(--soft);font-weight:800;text-decoration:underline;justify-self:center}
+
+.toasts{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);display:grid;gap:8px;z-index:20;width:min(92vw,420px);pointer-events:none}
+.toast{padding:12px 16px;border-radius:16px;background:#032733f2;border:2px solid var(--aqua);font-weight:800;text-align:center;animation:tin .25s ease-out}
+@keyframes tin{from{transform:translateY(12px);opacity:0}}
+.modal{position:fixed;inset:0;z-index:30;display:grid;place-items:center;padding:20px;background:#021a23c0}
+.modal[hidden]{display:none}
+.sheet{width:min(100%,400px);padding:24px;border-radius:26px;background:var(--panel);display:grid;gap:14px;text-align:center;justify-items:center}
+.sheet h3{font-size:28px}
+.sheet .num{font-size:40px;color:var(--gold)}
+.sheet .row{display:flex;gap:10px;width:100%}
+.sheet .row button{flex:1}
+.sheet .alt{min-height:56px;border-radius:18px;background:var(--panel2);font-weight:800}
+
+.bub{animation:rise linear infinite}
+@keyframes rise{to{transform:translateY(-270px)}}
+.swim{animation:swim linear infinite}
+@keyframes swim{from{transform:translateX(-60px)}to{transform:translateX(440px)}}
+.bob{animation:bob 4s ease-in-out infinite alternate}
+@keyframes bob{to{transform:translateY(-6px)}}
+.ghost{opacity:.13}
+.spr{transition:opacity .6s}
+@media (prefers-reduced-motion:reduce){.bub,.swim,.bob,.tile.pop,.toast{animation:none}.spr{transition:none}}
+
+@media (min-width:900px){
+  .app{grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:28px;padding:28px}
+  .left{position:sticky;top:28px;align-self:start;display:grid;gap:16px}
+  .stage{height:auto;aspect-ratio:3/2;border-radius:28px}
+  .side{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .panel{padding:0}
+  .tabs{margin:0;padding:0 0 12px;top:0;padding-top:0}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="water" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1aa7b8"/><stop offset=".55" stop-color="#0b6d85"/><stop offset="1" stop-color="#06425a"/></linearGradient>
+    <linearGradient id="sand" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2c393"/><stop offset="1" stop-color="#c39f6c"/></linearGradient>
+    <radialGradient id="coinG" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffe9a8"/><stop offset=".55" stop-color="#ffc83d"/><stop offset="1" stop-color="#d99a10"/></radialGradient>
+  </defs>
+  <symbol id="s-coin" viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="url(#coinG)"/><circle cx="32" cy="32" r="20" fill="none" stroke="#c7890a" stroke-width="3"/><path d="M32 18c-6 6-6 22 0 28M32 18c6 6 6 22 0 28M22 32h20" stroke="#c7890a" stroke-width="3" fill="none" stroke-linecap="round"/></symbol>
+  <symbol id="s-shell" viewBox="0 0 64 64"><ellipse cx="32" cy="57" rx="19" ry="3" fill="#00000033"/><path d="M26 49h12l-2 7h-8z" fill="#e8765d"/><path d="M32 52 12 30C12 17 21 10 32 10s20 7 20 20z" fill="#ffb199"/><path d="M32 52 52 30c0-13-9-20-20-20 7 5 12 13 12 22z" fill="#f28c73"/><path d="M32 52 16 25M32 52 22 15M32 52V11M32 52 42 15M32 52 48 25" stroke="#e0715a" stroke-width="2.2" stroke-linecap="round"/><path d="M15 27c1-9 8-14 16-15" stroke="#ffe3d8" stroke-width="2.4" fill="none" stroke-linecap="round"/></symbol>
+  <symbol id="s-kelp" viewBox="0 0 64 64"><ellipse cx="34" cy="59" rx="22" ry="3" fill="#00000033"/><path d="M21 59c-8-12 6-18-2-30-6-8 2-16 0-22 8 6 6 16 10 24 4 10-6 16-2 28z" fill="#3fb36b"/><path d="M34 59c-4-14 10-20 4-34-4-8 2-14 4-20 6 8 2 18 4 26 2 12-6 18-6 28z" fill="#2c9655"/><path d="M43 59c2-8 12-12 8-22-2-6 2-10 6-14 2 8 0 14 2 20 2 8-8 10-10 16z" fill="#56c980"/><path d="M20 12c2 5 0 10 3 16M40 9c1 5-1 10 1 15" stroke="#9ff0b8" stroke-width="2" fill="none" stroke-linecap="round"/></symbol>
+  <symbol id="s-pearl" viewBox="0 0 64 64"><ellipse cx="32" cy="57" rx="23" ry="3" fill="#00000033"/><path d="M8 40c2 12 14 16 24 16s22-4 24-16z" fill="#7d7092"/><path d="M12 40c2 8 12 11 20 11s18-3 20-11z" fill="#eadcf2"/><path d="M8 40C6 26 18 12 32 12s26 14 24 28c-10-6-38-6-48 0z" fill="#a395b6"/><path d="M32 12c14 0 26 14 24 28-6-3-12-4-16-5 4-9 0-19-8-23z" fill="#82739a"/><path d="M13 33c2-9 9-15 17-17" stroke="#d9cfe6" stroke-width="2.2" fill="none" stroke-linecap="round"/><circle cx="32" cy="42" r="7.5" fill="#fffdfd"/><path d="M38.5 39a7.5 7.5 0 0 1-11 9.5 6.5 6.5 0 0 0 11-9.5z" fill="#d9cfe8"/><circle cx="29.5" cy="39.5" r="2" fill="#fff"/></symbol>
+  <symbol id="s-reef" viewBox="0 0 64 64"><ellipse cx="31" cy="58" rx="18" ry="3" fill="#00000033"/><path d="M46 34 58 23l-2 11 2 11z" fill="#eea000"/><path d="M27 20V7" stroke="#6b4a22" stroke-width="2.2" stroke-linecap="round"/><path d="M27 7l12 3-12 4z" fill="#ff7a59"/><ellipse cx="30" cy="34" rx="18" ry="14" fill="#ffc83d"/><path d="M12 36c2 8 10 12 18 12 10 0 17-6 18-14-6 8-26 10-36 2z" fill="#eea000"/><path d="M35 21c4 7 4 19 0 26" stroke="#1f5d78" stroke-width="4.5" fill="none"/><circle cx="20" cy="30" r="4.2" fill="#fff"/><circle cx="19" cy="30.5" r="2.2" fill="#10303d"/><path d="M14 27c2-4 6-7 11-7" stroke="#fff1b8" stroke-width="2.2" fill="none" stroke-linecap="round"/></symbol>
+  <symbol id="s-sub" viewBox="0 0 64 64"><ellipse cx="32" cy="58" rx="24" ry="3" fill="#00000033"/><path d="M36 19v-9h6" stroke="#8a6d10" stroke-width="3" fill="none" stroke-linecap="round"/><rect x="23" y="18" width="16" height="13" rx="4" fill="#ffd24a"/><path d="M56 37l6-5v14l-6-5z" fill="#c98f12"/><rect x="5" y="28" width="52" height="22" rx="11" fill="#ffd24a"/><path d="M5 40h52a11 11 0 0 1-11 10H16A11 11 0 0 1 5 40z" fill="#e8ae22"/><circle cx="18" cy="38" r="4.5" fill="#1f5d78" stroke="#fff6cf" stroke-width="2"/><circle cx="31" cy="38" r="4.5" fill="#1f5d78" stroke="#fff6cf" stroke-width="2"/><circle cx="44" cy="38" r="4.5" fill="#1f5d78" stroke="#fff6cf" stroke-width="2"/><path d="M12 31h34" stroke="#fff3b8" stroke-width="2.2" stroke-linecap="round"/></symbol>
+  <symbol id="s-lab" viewBox="0 0 64 64"><ellipse cx="32" cy="58" rx="25" ry="3" fill="#00000033"/><path d="M46 29l8-17" stroke="#c7d3de" stroke-width="2.2"/><circle cx="54" cy="12" r="3.2" fill="#ff7a59"/><path d="M12 45a20 20 0 0 1 40 0z" fill="#7fe0e8"/><path d="M32 25a20 20 0 0 1 20 20H41a13 18 0 0 0-9-20z" fill="#4dbac7"/><path d="M28 44h8l-2-6v-4h-4v4z" fill="#ff7a59"/><path d="M12 45a20 20 0 0 1 40 0M32 25v20M21 30l5 15M43 30l-5 15" stroke="#d6e1ea" stroke-width="1.8" fill="none"/><rect x="7" y="44" width="50" height="10" rx="3" fill="#61717f"/><path d="M7 50h50v1a3 3 0 0 1-3 3H10a3 3 0 0 1-3-3z" fill="#4a5864"/><path d="M17 39a16 16 0 0 1 9-10" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/></symbol>
+  <symbol id="s-glow" viewBox="0 0 64 64"><ellipse cx="32" cy="59" rx="15" ry="2.5" fill="#00000033"/><circle cx="32" cy="24" r="21" fill="#7ff5e0" opacity=".2"/><path d="M20 30q-3 8 0 14t0 12M28 31q3 8 0 14t0 10M36 31q-3 8 0 14t0 10M44 30q3 8 0 14t0 12" stroke="#a6fbec" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M14 28C14 15 22 8 32 8s18 7 18 20c-6 3-30 3-36 0z" fill="#a6fbec"/><path d="M32 8c10 0 18 7 18 20-4 2-10 2.5-14 2.5 4-8 2-18-4-22.5z" fill="#5fdcc8"/><path d="M19 22c1-6 6-10 11-11" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round"/><circle cx="38" cy="18" r="2" fill="#fff" opacity=".75"/></symbol>
+  <symbol id="s-city" viewBox="0 0 64 64"><ellipse cx="32" cy="59" rx="27" ry="3" fill="#00000033"/><rect x="10" y="25" width="10" height="27" fill="#ece4d3"/><path d="M10 25l5-10 5 10z" fill="#ff7a59"/><rect x="44" y="31" width="10" height="21" fill="#d6cab2"/><circle cx="49" cy="31" r="5" fill="#5fd4c4"/><path d="M32 25V16" stroke="#ece4d3" stroke-width="2"/><circle cx="32" cy="15" r="2.4" fill="#ffc83d"/><path d="M20 52V37a12 12 0 0 1 24 0v15z" fill="#f6f0e2"/><path d="M32 25a12 12 0 0 1 12 12v15h-8V37a8 12 0 0 0-4-12z" fill="#d6cab2"/><path d="M28 52v-8a4 4 0 0 1 8 0v8z" fill="#1f5d78"/><rect x="13" y="31" width="4" height="5" rx="2" fill="#1f5d78"/><rect x="6" y="51" width="52" height="5" rx="2" fill="#c9a77a"/><path d="M4 53a28 28 0 0 1 56 0" stroke="#bff6ff" stroke-width="2" fill="#bff6ff" fill-opacity=".1"/></symbol>
+  <symbol id="s-moon" viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="#cfe9ff" opacity=".18"/><path d="M40 10a22 22 0 1 0 14 34A18 18 0 0 1 40 10z" fill="#e8f4ff"/><path d="M54 44A22 22 0 0 1 14 40a18 18 0 0 0 40 4z" fill="#b8d4ee"/><circle cx="26" cy="26" r="3" fill="#c9def2"/><circle cx="22" cy="38" r="2" fill="#c9def2"/></symbol>
+</svg>
+
+<div class="app">
+  <div class="left">
+    <div class="stage">
+      <svg id="scene" viewBox="0 0 360 240" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Your undersea empire">
+        <rect width="360" height="240" fill="url(#water)"/>
+        <g fill="#fff" opacity=".07"><path d="M40 0h30L20 240H-10z"/><path d="M150 0h18l-40 240h-26z"/><path d="M250 0h34l-10 240h-50z"/></g>
+        <path d="M0 175c30-25 60-30 90-12 25-20 60-28 95-6 35-22 80-30 110-8 25-10 45-6 65 2v89H0z" fill="#0a5269"/>
+        <path d="M0 190c40-12 80-14 120-4 50-14 100-16 150-2 30-6 60-6 90 0v56H0z" fill="#0b5f77"/>
+        <path d="M0 205c50-14 110-16 170-6 60-12 130-10 190 2v39H0z" fill="url(#sand)"/>
+        <g fill="#b48f5d"><ellipse cx="60" cy="222" rx="10" ry="2.5"/><ellipse cx="250" cy="228" rx="14" ry="3"/><ellipse cx="320" cy="214" rx="8" ry="2"/></g>
+        <g class="swim" style="animation-duration:22s"><path d="M0 70c6-5 14-5 20 0-6 5-14 5-20 0z" fill="#ff9b80"/><path d="M-6 64l6 6-6 6z" fill="#ff9b80"/></g>
+        <g class="swim" style="animation-duration:31s;animation-delay:-12s"><path d="M0 120c5-4 11-4 16 0-5 4-11 4-16 0z" fill="#ffe08a"/><path d="M-5 115l5 5-5 5z" fill="#ffe08a"/></g>
+        <g id="sprites">
+          <use class="spr" data-s="7" href="#s-city" x="196" y="104" width="100" height="100"/>
+          <use class="spr" data-s="5" href="#s-lab" x="104" y="134" width="74" height="74"/>
+          <use class="spr" data-s="1" href="#s-kelp" x="26" y="122" width="80" height="80"/>
+          <use class="spr" data-s="0" href="#s-shell" x="88" y="176" width="38" height="38"/>
+          <use class="spr" data-s="2" href="#s-pearl" x="174" y="176" width="46" height="46"/>
+          <g class="bob"><use class="spr" data-s="3" href="#s-reef" x="168" y="96" width="46" height="46"/></g>
+          <g class="bob" style="animation-delay:-2s"><use class="spr" data-s="4" href="#s-sub" x="248" y="42" width="72" height="72"/></g>
+          <g class="bob" style="animation-delay:-1s"><use class="spr" data-s="6" href="#s-glow" x="268" y="122" width="50" height="50"/></g>
+        </g>
+        <g fill="none" stroke="#d8fbff" stroke-width="1.2" opacity=".55">
+          <circle class="bub" cx="70" cy="250" r="3" style="animation-duration:7s"/>
+          <circle class="bub" cx="78" cy="262" r="2" style="animation-duration:9s;animation-delay:-3s"/>
+          <circle class="bub" cx="230" cy="255" r="4" style="animation-duration:8s;animation-delay:-5s"/>
+          <circle class="bub" cx="300" cy="258" r="2.5" style="animation-duration:10s;animation-delay:-1s"/>
+          <circle class="bub" cx="150" cy="260" r="2" style="animation-duration:11s;animation-delay:-7s"/>
+        </g>
+      </svg>
+      <div class="hud">
+        <p class="brand">Tidal Tycoon</p>
+        <p class="cash num"><svg aria-hidden="true"><use href="#s-coin"/></svg><span id="cash">0</span></p>
+        <p class="rate"><b id="rate">0</b> per second</p>
+      </div>
+    </div>
+    <div class="side">
+      <div class="stat"><p>Earned this tide</p><p class="num" id="sRun">0</p></div>
+      <div class="stat"><p>Moonstone bonus</p><p class="num" id="sBonus">+0%</p></div>
+      <div class="stat"><p>Earned all time</p><p class="num" id="sLife">0</p></div>
+      <div class="stat"><p>Managers hired</p><p class="num" id="sMgr">0 of 8</p></div>
+    </div>
+  </div>
+
+  <main class="panel">
+    <nav class="tabs" role="tablist" aria-label="Game sections">
+      <button role="tab" id="t-biz" data-tab="biz" aria-selected="true">Build<i id="bBiz"></i></button>
+      <button role="tab" id="t-mgr" data-tab="mgr" aria-selected="false">Managers<i id="bMgr"></i></button>
+      <button role="tab" id="t-upg" data-tab="upg" aria-selected="false">Upgrades<i id="bUpg"></i></button>
+      <button role="tab" id="t-tide" data-tab="tide" aria-selected="false">High tide<i id="bTide"></i></button>
+    </nav>
+
+    <section id="p-biz" role="tabpanel" aria-labelledby="t-biz">
+      <div class="bar-row">
+        <h2>Businesses</h2>
+        <div class="modes" role="group" aria-label="Buy amount">
+          <button data-mode="1">×1</button><button data-mode="10">×10</button><button data-mode="100">×100</button><button data-mode="next">Next</button><button data-mode="max">Max</button>
+        </div>
+      </div>
+      <div class="list" id="bizList"></div>
+    </section>
+
+    <section id="p-mgr" role="tabpanel" aria-labelledby="t-mgr" hidden>
+      <div class="bar-row"><h2>Managers</h2><p class="desc">They run a business for you, even while you're away.</p></div>
+      <div class="list" id="mgrList"></div>
+    </section>
+
+    <section id="p-upg" role="tabpanel" aria-labelledby="t-upg" hidden>
+      <div class="bar-row"><h2>Upgrades</h2><p class="desc">One-time profit boosts.</p></div>
+      <div class="list" id="upgList"></div>
+    </section>
+
+    <section id="p-tide" role="tabpanel" aria-labelledby="t-tide" hidden>
+      <div class="tide">
+        <div class="moon">
+          <svg aria-hidden="true"><use href="#s-moon"/></svg>
+          <div><p class="desc">Moonstones</p><h2 class="num" id="stones">0</h2><p class="desc" id="stoneBonus">Each one adds 2% to every profit.</p></div>
+        </div>
+        <div class="stats">
+          <div class="stat"><p>Ready to claim</p><p class="num" id="claim">0</p></div>
+          <div class="stat"><p>Bonus after the tide</p><p class="num" id="after">+0%</p></div>
+          <div class="stat"><p>Earned this tide</p><p class="num" id="runE">0</p></div>
+          <div class="stat"><p>Earned all time</p><p class="num" id="lifeE">0</p></div>
+        </div>
+        <p class="desc">The high tide washes away your cash, businesses, managers and upgrades. Moonstones stay, and you earn more of them the more you have ever earned. Next moonstone at <b id="nextStone">0</b> earned.</p>
+        <button class="big" id="tideBtn" data-act="tide">Ride the high tide</button>
+        <button class="ghostbtn" data-act="wipe">Erase all progress</button>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<div class="modal" id="modal" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mTitle" id="sheet"></div></div>
+
+<script>
+{
+// ---------- Balance (mirrors TidalTycoon/Model/Balance.swift) ----------
+const BIZ = [
+  {id:'shell', name:'Shell stall',  cost:4,     g:1.07, t:1,   rev:1,     mgr:60,    boss:'Pip the hermit crab'},
+  {id:'kelp',  name:'Kelp farm',    cost:60,    g:1.15, t:3,   rev:20,    mgr:1e3,   boss:'Moss the sea turtle'},
+  {id:'pearl', name:'Pearl divers', cost:900,   g:1.14, t:7,   rev:250,   mgr:1.5e4, boss:'Marlo the otter'},
+  {id:'reef',  name:'Reef tours',   cost:1.3e4, g:1.13, t:15,  rev:3200,  mgr:2.5e5, boss:'Captain Gill'},
+  {id:'sub',   name:'Sub dock',     cost:2e5,   g:1.12, t:40,  rev:5e4,   mgr:4e6,   boss:'Ivy the walrus'},
+  {id:'lab',   name:'Deep lab',     cost:3e6,   g:1.11, t:90,  rev:7e5,   mgr:7e7,   boss:'Dr. Ink the octopus'},
+  {id:'glow',  name:'Glow plant',   cost:5e7,   g:1.10, t:200, rev:1.2e7, mgr:1.2e9, boss:'Lumen the anglerfish'},
+  {id:'city',  name:'Sunken city',  cost:8e8,   g:1.09, t:480, rev:2e8,   mgr:2e10,  boss:'Mayor Tide the whale'},
+];
+const MILESTONES = [10,25,50,100,150,200,250,300,400,500];
+const TIDES = ['Spring tide','King tide','Supermoon tide','Perigean tide'];
+const UPG = [];
+[1e3,1e6,1e9].forEach((m,ti)=>BIZ.forEach((b,i)=>UPG.push({id:b.id+(ti+1), biz:i, mult:3, cost:b.cost*m*(ti+1), name:`${b.name} ×3`, desc:`Profit boost, level ${ti+1}`})));
+[1e10,1e13,1e16,1e19].forEach((c,k)=>UPG.push({id:'all'+(k+1), biz:-1, mult:3, cost:c, name:TIDES[k], desc:'Every business ×3'}));
+UPG.sort((a,b)=>a.cost-b.cost);
+const STONE_UNIT = 1e9, STONE_BONUS = 0.02, OFFLINE_CAP = 8*3600, KEY = 'tidal-tycoon-v1';
+
+// ---------- Economy ----------
+const costOf = (i,n,k)=>{const b=BIZ[i]; return b.cost*b.g**n*(b.g**k-1)/(b.g-1);};
+const maxBuy = (i,n,cash)=>{const b=BIZ[i]; let k=Math.max(0,Math.floor(Math.log(cash*(b.g-1)/(b.cost*b.g**n)+1)/Math.log(b.g))); while(k>0&&costOf(i,n,k)>cash)k--; return k;};
+const msMult = n=>2**MILESTONES.filter(m=>n>=m).length;
+const nextMs = n=>MILESTONES.find(m=>m>n);
+const stonesFor = e=>Math.floor(Math.sqrt(e/STONE_UNIT));
+const stoneMult = ()=>1+STONE_BONUS*S.stones;
+let S, have = new Set();
+function mult(i){let m=msMult(S.owned[i])*stoneMult(); for(const u of UPG) if((u.biz===i||u.biz===-1)&&have.has(u.id)) m*=u.mult; return m;}
+const cycleRev = i=>BIZ[i].rev*S.owned[i]*mult(i);
+const rate = i=>cycleRev(i)/BIZ[i].t;
+const idleRate = ()=>BIZ.reduce((a,_,i)=>a+(S.mgr[i]&&S.owned[i]?rate(i):0),0);
+const claimable = ()=>Math.max(0,stonesFor(S.life)-S.stones);
+
+// ---------- Formatting ----------
+const SUF=['','K','M','B','T','Qa','Qi','Sx','Sp','Oc','No','Dc'];
+function fmt(n){
+  if(!isFinite(n)) return '∞';
+  if(n<1000) return n<10&&n%1 ? n.toFixed(1) : String(Math.floor(n));
+  let e=Math.floor(Math.log10(n)/3), v=n/10**(3*e);
+  if(v>=999.5){v/=1000;e++}
+  const s=e<SUF.length?SUF[e]:String.fromCharCode(97+Math.floor((e-SUF.length)/26)%26,97+(e-SUF.length)%26);
+  return (v<9.995?v.toFixed(2):v<99.95?v.toFixed(1):v.toFixed(0))+s;
+}
+function fmtT(s){
+  if(s<10) return s.toFixed(1)+'s';
+  if(s<60) return Math.ceil(s)+'s';
+  if(s<3600) return Math.floor(s/60)+'m '+Math.floor(s%60)+'s';
+  return Math.floor(s/3600)+'h '+Math.floor(s%3600/60)+'m';
+}
+
+// ---------- State ----------
+const fresh = ()=>({v:1,cash:0,run:0,life:0,stones:0,owned:[1,0,0,0,0,0,0,0],mgr:BIZ.map(()=>false),upg:[],prog:BIZ.map(()=>0),on:BIZ.map(()=>false),mode:'1',tab:'biz',saved:Date.now()});
+function sane(d){
+  const f=fresh();
+  if(!d||d.v!==1) return f;
+  for(const k of Object.keys(f)) if(d[k]!==undefined && typeof d[k]===typeof f[k]) f[k]=d[k];
+  for(const k of ['owned','mgr','prog','on']) f[k]=BIZ.map((_,i)=>d[k]?.[i]??fresh()[k][i]);
+  f.upg=(Array.isArray(d.upg)?d.upg:[]).filter(id=>UPG.some(u=>u.id===id));
+  return f;
+}
+function load(){try{return JSON.parse(localStorage.getItem(KEY))}catch{return null}}
+function save(){S.saved=Date.now(); try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}}
+
+// ---------- Simulation ----------
+function earn(x){S.cash+=x;S.run+=x;S.life+=x}
+function step(dt){
+  for(let i=0;i<BIZ.length;i++){
+    if(!S.owned[i]||(!S.mgr[i]&&!S.on[i])) continue;
+    const T=BIZ[i].t; S.prog[i]+=dt;
+    if(S.prog[i]>=T){
+      if(S.mgr[i]){const n=Math.floor(S.prog[i]/T); earn(cycleRev(i)*n); S.prog[i]-=n*T;}
+      else {earn(cycleRev(i)); S.prog[i]=0; S.on[i]=false;}
+    }
+  }
+}
+function away(sec, show){
+  sec=Math.min(sec,OFFLINE_CAP);
+  let got=0;
+  BIZ.forEach((b,i)=>{
+    if(!S.owned[i]) return;
+    if(S.mgr[i]) got+=rate(i)*sec;
+    else if(S.on[i]){ if(S.prog[i]+sec>=b.t){got+=cycleRev(i); S.on[i]=false; S.prog[i]=0;} else S.prog[i]+=sec; }
+  });
+  earn(got);
+  if(show&&got>0&&sec>=30) openModal(`<svg width="72" height="72" aria-hidden="true"><use href="#s-coin"/></svg><h3 id="mTitle">Welcome back</h3><p class="desc">Your managers kept the tide turning for ${fmtT(sec)}${sec>=OFFLINE_CAP?' (the most they can cover)':''}.</p><p class="num">+${fmt(got)}</p><button class="big" data-act="close" style="width:100%">Collect</button>`);
+}
+
+// ---------- Actions ----------
+function qty(i){
+  const n=S.owned[i];
+  switch(S.mode){
+    case '10': return 10; case '100': return 100;
+    case 'next': {const m=nextMs(n); return m?m-n:1;}
+    case 'max': return Math.max(1,maxBuy(i,n,S.cash));
+    default: return 1;
+  }
+}
+function buy(i){
+  const k=qty(i), c=costOf(i,S.owned[i],k);
+  if(c>S.cash) return;
+  const before=S.owned[i];
+  S.cash-=c; S.owned[i]+=k;
+  if(!before) {toast(`${BIZ[i].name} is open for business`); buildBiz();}
+  for(const m of MILESTONES) if(before<m&&S.owned[i]>=m) toast(`${BIZ[i].name} reached ${m}: profit ×2`);
+  refreshLists();
+}
+function tap(i){
+  if(!S.owned[i]||S.mgr[i]||S.on[i]) return;
+  S.on[i]=true; S.prog[i]=0;
+  const t=document.querySelector(`#bizList [data-i="${i}"] .tile`);
+  if(t){t.classList.remove('pop'); void t.offsetWidth; t.classList.add('pop');}
+}
+function hire(i){
+  if(S.mgr[i]||!S.owned[i]||S.cash<BIZ[i].mgr) return;
+  S.cash-=BIZ[i].mgr; S.mgr[i]=true;
+  if(S.on[i]) S.on[i]=false;
+  toast(`${BIZ[i].boss} now runs your ${BIZ[i].name.toLowerCase()}`);
+  refreshLists();
+}
+function upgrade(id){
+  const u=UPG.find(x=>x.id===id);
+  if(!u||have.has(id)||S.cash<u.cost) return;
+  S.cash-=u.cost; S.upg.push(id); have.add(id);
+  toast(`${u.name}: ${u.desc.toLowerCase()}`);
+  refreshLists();
+}
+function tide(){
+  const c=claimable(); if(c<=0) return;
+  openModal(`<svg width="80" height="80" aria-hidden="true"><use href="#s-moon"/></svg><h3 id="mTitle">Ride the high tide?</h3><p class="desc">You'll start over with ${fmt(S.stones+c)} moonstones, for +${fmt((S.stones+c)*STONE_BONUS*100)}% profit on everything.</p><div class="row"><button class="alt" data-act="close">Not yet</button><button class="big" data-act="tideGo">Ride it</button></div>`);
+}
+function tideGo(){
+  const c=claimable();
+  const keep={stones:S.stones+c,life:S.life,mode:S.mode};
+  S=Object.assign(fresh(),keep); have=new Set();
+  closeModal(); buildBiz(); refreshLists(); save();
+  toast(`The tide brought ${fmt(c)} moonstones`);
+  setTab('biz');
+}
+function wipe(){
+  openModal(`<h3 id="mTitle">Erase everything?</h3><p class="desc">This clears your cash, businesses and moonstones. It can't be undone.</p><div class="row"><button class="alt" data-act="close">Keep playing</button><button class="big" data-act="wipeGo" style="background:var(--coral)">Erase</button></div>`);
+}
+function wipeGo(){S=fresh(); have=new Set(); closeModal(); buildBiz(); refreshLists(); save(); setTab('biz');}
+
+// ---------- UI helpers ----------
+const $=id=>document.getElementById(id);
+const setT=(el,v)=>{if(el&&el.textContent!==v)el.textContent=v};
+const setD=(el,v)=>{if(el&&el.disabled!==v)el.disabled=v};
+function toast(msg){const t=document.createElement('div');t.className='toast';t.textContent=msg;$('toasts').append(t);setTimeout(()=>t.remove(),2600);while($('toasts').children.length>3)$('toasts').firstChild.remove();}
+function openModal(html){$('sheet').innerHTML=html;$('modal').hidden=false;$('sheet').querySelector('button')?.focus();}
+function closeModal(){$('modal').hidden=true;}
+function setTab(t){
+  S.tab=t;
+  for(const b of document.querySelectorAll('[data-tab]')) b.setAttribute('aria-selected',String(b.dataset.tab===t));
+  for(const p of ['biz','mgr','upg','tide']) $('p-'+p).hidden=p!==t;
+  refreshLists(); if(t==='tide') drawTide();
+}
+const spr=id=>`<svg aria-hidden="true"><use href="#s-${id}"/></svg>`;
+const visibleCount=()=>Math.min(BIZ.length,S.owned.reduce((a,n,i)=>n?i+1:a,0)+2);
+
+// ---------- Business list (built once, updated every frame) ----------
+let rows=[];
+function buildBiz(){
+  const n=visibleCount();
+  $('bizList').innerHTML=BIZ.slice(0,n).map((b,i)=>`
+    <div class="card" data-i="${i}">
+      <button class="tile" data-act="tap" data-i="${i}" aria-label="Run ${b.name}">${spr(b.id)}<span class="n num"></span></button>
+      <div class="mid">
+        <div class="top"><b>${b.name}</b><span></span></div>
+        <div class="prog"><i></i><span></span></div>
+        <p class="ms"></p>
+      </div>
+      <button class="buy" data-act="buy" data-i="${i}"><small></small><span></span></button>
+    </div>`).join('')+(n<BIZ.length?`<p class="more">${BIZ.length-n} more businesses lie deeper</p>`:'');
+  rows=[...$('bizList').querySelectorAll('.card')].map(c=>({tile:c.querySelector('.tile'),n:c.querySelector('.n'),rev:c.querySelector('.top span'),bar:c.querySelector('.prog i'),tl:c.querySelector('.prog span'),ms:c.querySelector('.ms'),buy:c.querySelector('.buy'),q:c.querySelector('.buy small'),c:c.querySelector('.buy span'),w:-1}));
+  rows.forEach((r,i)=>{r.tile.classList.toggle('locked',!S.owned[i]);});
+}
+function drawBiz(){
+  rows.forEach((r,i)=>{
+    const b=BIZ[i], n=S.owned[i];
+    setT(r.n, n?String(n):'');
+    r.tile.classList.toggle('locked',!n);
+    r.tile.classList.toggle('idle',!!n&&!S.mgr[i]&&!S.on[i]);
+    setT(r.rev, n?'+'+fmt(cycleRev(i)):'');
+    let w=0,label;
+    if(!n) label='Not open yet';
+    else if(S.mgr[i]||S.on[i]){w=b.t<0.25?1:S.prog[i]/b.t; label=fmtT(Math.max(0,b.t-S.prog[i]));}
+    else label='Tap to run';
+    w=Math.round(Math.min(1,w)*1000)/10;
+    if(r.w!==w){r.bar.style.width=w+'%'; r.w=w;}
+    setT(r.tl,label);
+    const m=nextMs(n);
+    setT(r.ms, m?`${n}/${m} for profit ×2`:'Every milestone reached');
+    const k=qty(i), c=costOf(i,n,k);
+    setT(r.q, n?'Buy ×'+k:'Open');
+    setT(r.c, fmt(c));
+    setD(r.buy, c>S.cash);
+  });
+}
+
+// ---------- Managers & upgrades (rebuilt when state changes or twice a second) ----------
+function drawMgr(){
+  $('mgrList').innerHTML=BIZ.map((b,i)=>{
+    const owned=!!S.owned[i], hired=S.mgr[i];
+    const btn=hired?`<button class="buy done" disabled><span>Hired</span></button>`
+      :`<button class="buy" data-act="hire" data-i="${i}" ${!owned||S.cash<b.mgr?'disabled':''}><small>${owned?'Hire':'Open it first'}</small><span>${fmt(b.mgr)}</span></button>`;
+    return `<div class="card"><div class="tile ${owned?'':'locked'}">${spr(b.id)}</div><div class="mid"><div class="top"><b>${b.boss}</b></div><p class="desc">Runs your ${b.name.toLowerCase()} automatically</p></div>${btn}</div>`;
+  }).join('');
+}
+function drawUpg(){
+  const open=UPG.filter(u=>!have.has(u.id)), done=UPG.filter(u=>have.has(u.id));
+  const card=u=>{const icon=u.biz<0?'moon':BIZ[u.biz].id; const ok=u.biz<0||S.owned[u.biz]>0;
+    const btn=have.has(u.id)?`<button class="buy done" disabled><span>Owned</span></button>`
+      :`<button class="buy" data-act="upg" data-id="${u.id}" ${S.cash<u.cost?'disabled':''}><small>Buy</small><span>${fmt(u.cost)}</span></button>`;
+    return `<div class="card"><div class="tile ${ok?'':'locked'}">${spr(icon)}</div><div class="mid"><div class="top"><b>${u.name}</b></div><p class="desc">${u.desc}</p></div>${btn}</div>`;};
+  $('upgList').innerHTML=open.slice(0,10).map(card).join('')
+    +(open.length>10?`<p class="more">${open.length-10} more upgrades further out</p>`:'')
+    +(done.length?`<details><summary>Owned upgrades (${done.length})</summary><div class="list">${done.map(card).join('')}</div></details>`:'');
+}
+function drawTide(){
+  const c=claimable();
+  setT($('stones'),fmt(S.stones));
+  setT($('stoneBonus'),`+${fmt(S.stones*STONE_BONUS*100)}% profit now. Each one adds 2%.`);
+  setT($('claim'),'+'+fmt(c));
+  setT($('after'),'+'+fmt((S.stones+c)*STONE_BONUS*100)+'%');
+  setT($('runE'),fmt(S.run));
+  setT($('lifeE'),fmt(S.life));
+  setT($('nextStone'),fmt(((stonesFor(S.life)+1)**2)*STONE_UNIT));
+  setD($('tideBtn'),c<=0);
+  setT($('tideBtn'),c>0?`Ride the high tide for ${fmt(c)} moonstones`:'Earn more to claim moonstones');
+}
+let lastSig='';
+function refreshLists(){
+  const sig=[S.tab,S.mgr.join(),S.upg.length,S.owned.map(n=>n>0).join(),
+    BIZ.map((b,i)=>S.cash>=b.mgr).join(), UPG.map(u=>S.cash>=u.cost).join()].join('|');
+  if(sig===lastSig) return; lastSig=sig;
+  if(S.tab==='mgr') drawMgr();
+  if(S.tab==='upg') drawUpg();
+}
+function badges(){
+  setT($('bMgr'),String(BIZ.filter((b,i)=>S.owned[i]&&!S.mgr[i]&&S.cash>=b.mgr).length||''));
+  setT($('bUpg'),String(UPG.filter(u=>!have.has(u.id)&&S.cash>=u.cost).length||''));
+  const c=claimable(); setT($('bTide'),c>0?'+'+fmt(c):'');
+}
+function drawScene(){
+  for(const u of document.querySelectorAll('#sprites .spr')) u.classList.toggle('ghost',!S.owned[+u.dataset.s]);
+}
+
+// ---------- Loop ----------
+let last=performance.now(), slow=0, saveT=0, shown=-1;
+function frame(now){
+  let dt=(now-last)/1000; last=now;
+  if(dt>5) away(dt,true); else step(dt);
+  setT($('cash'),fmt(S.cash));
+  setT($('rate'),fmt(idleRate()));
+  if(S.tab==='biz'){ if(shown!==visibleCount()){shown=visibleCount(); buildBiz();} drawBiz(); }
+  slow+=dt; saveT+=dt;
+  if(slow>0.25){slow=0; refreshLists(); badges(); drawScene(); if(S.tab==='tide')drawTide();
+    setT($('sRun'),fmt(S.run)); setT($('sBonus'),'+'+fmt(S.stones*STONE_BONUS*100)+'%');
+    setT($('sLife'),fmt(S.life)); setT($('sMgr'),S.mgr.filter(Boolean).length+' of '+BIZ.length);}
+  if(saveT>5){saveT=0; save();}
+  requestAnimationFrame(frame);
+}
+
+// ---------- Events ----------
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-tab],[data-mode],[data-act]'); if(!t) return;
+  if(t.dataset.tab) return setTab(t.dataset.tab);
+  if(t.dataset.mode){S.mode=t.dataset.mode; for(const b of document.querySelectorAll('[data-mode]')) b.setAttribute('aria-pressed',String(b.dataset.mode===S.mode)); return;}
+  const i=+t.dataset.i;
+  ({tap:()=>tap(i),buy:()=>buy(i),hire:()=>hire(i),upg:()=>upgrade(t.dataset.id),tide,tideGo,wipe,wipeGo,close:closeModal})[t.dataset.act]?.();
+});
+$('modal').addEventListener('click',e=>{if(e.target===$('modal'))closeModal();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)save();});
+addEventListener('pagehide',save);
+
+// ---------- Boot ----------
+function start(d){
+  S=sane(d&&d.v?d:load());
+  have=new Set(S.upg);
+  for(const b of document.querySelectorAll('[data-mode]')) b.setAttribute('aria-pressed',String(b.dataset.mode===S.mode));
+  const gone=(Date.now()-S.saved)/1000;
+  if(gone>5) away(gone,true);
+  setTab(S.tab);
+  shown=visibleCount(); buildBiz(); drawScene(); badges();
+  window.claude?.hot?.snapshot?.(()=>({...S,saved:Date.now()}));
+  last=performance.now(); requestAnimationFrame(frame);
+}
+const hot=window.claude?.hot;
+hot?.ready ? hot.ready(start) : start(hot?.data ?? {});
+}
+</script>
+</body>
+</html>

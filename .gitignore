@@ -1,0 +1,15 @@
+# Xcode
+xcuserdata/
+*.xcuserstate
+DerivedData/
+build/
+.swiftpm/
+.build/
+Packages/TycoonCore/.build/
+Packages/TycoonCore/.swiftpm/
+# macOS
+.DS_Store
+# tools
+tools/.render.png
+tools/AppIcon-render.png
+node_modules/
