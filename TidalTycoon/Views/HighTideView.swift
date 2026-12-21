@@ -37,18 +37,7 @@ struct HighTideView: View {
                                              startPoint: .topLeading, endPoint: .bottomTrailing))
                 )
 
-                LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
-                    StatTile(title: "Ready to claim", value: "+" + Format.number(claim))
-                    StatTile(title: "Bonus after the tide", value: Format.percent((state.moonstones + claim) * Balance.moonstoneBonus))
-                    StatTile(title: "Earned this tide", value: Format.number(state.earnedThisTide))
-                    StatTile(title: "Earned all time", value: Format.number(state.earnedAllTime))
-                }
-
-                Text("The high tide washes away your cash, businesses, managers and upgrades. Moonstones stay, and you earn more of them the more you have ever earned. Next moonstone at \(Format.number(nextStone)) earned.")
-                    .font(.callout.weight(.semibold))
-                    .foregroundStyle(Theme.soft)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-
+                // The main action comes before the details, so it's visible without scrolling.
                 Button {
                     confirmTide = true
                 } label: {
@@ -63,6 +52,18 @@ struct HighTideView: View {
                 }
                 .buttonStyle(PressableStyle())
                 .disabled(claim <= 0)
+
+                LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
+                    StatTile(title: "Ready to claim", value: "+" + Format.number(claim))
+                    StatTile(title: "Bonus after the tide", value: Format.percent((state.moonstones + claim) * Balance.moonstoneBonus))
+                    StatTile(title: "Earned this tide", value: Format.number(state.earnedThisTide))
+                    StatTile(title: "Earned all time", value: Format.number(state.earnedAllTime))
+                }
+
+                Text("The high tide washes away your cash, businesses, managers and upgrades. Moonstones stay, and you earn more of them the more you have ever earned. Next moonstone at \(Format.number(nextStone)) earned.")
+                    .font(.callout.weight(.semibold))
+                    .foregroundStyle(Theme.soft)
+                    .frame(maxWidth: .infinity, alignment: .leading)
             }
             .padding(16)
         }

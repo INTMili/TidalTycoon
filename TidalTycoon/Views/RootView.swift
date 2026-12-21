@@ -118,12 +118,13 @@ struct SceneHeader: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
                     .contentTransition(.numericText())
+                Spacer(minLength: 8)
+                // Up here beside the cash, the surge pill leaves the right of the scene clear.
+                SurgeButton()
             }
             HStack(spacing: 4) {
                 Text(Format.number(state.idleIncomePerSecond)).fontWeight(.heavy)
                 Text("per second").foregroundStyle(Theme.soft)
-                Spacer(minLength: 8)
-                SurgeButton()
             }
             .font(.system(size: 17, weight: .bold, design: .rounded))
             Spacer(minLength: 0)
@@ -131,7 +132,9 @@ struct SceneHeader: View {
         .padding(.horizontal, 18)
         .padding(.top, 8)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .frame(height: 230)
+        // The scene's sprites are placed to stay clear of the text above at this height
+        // (see UnderseaScene.placements); check both together when changing it.
+        .frame(height: 260)
         .sheet(isPresented: $showAchievements) {
             AchievementsSheet()
                 .environmentObject(store)

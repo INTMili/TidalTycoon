@@ -61,14 +61,20 @@ struct BusinessRow: View {
 
             VStack(alignment: .leading, spacing: 6) {
                 HStack(alignment: .firstTextBaseline) {
+                    // Narrow phones can't fit "Pearl divers" and a long payout at full size:
+                    // the name keeps priority, and both shrink a little before truncating.
                     Text(spec.name)
                         .font(.system(size: 17, weight: .heavy, design: .rounded))
                         .lineLimit(1)
+                        .minimumScaleFactor(0.85)
+                        .layoutPriority(1)
                     Spacer(minLength: 4)
                     if owned > 0 {
                         Text("+" + Format.number(state.revenuePerCycle(index)))
                             .font(.system(size: 15, weight: .semibold, design: .rounded))
                             .monospacedDigit()
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.7)
                             .foregroundStyle(Theme.gold)
                     }
                 }

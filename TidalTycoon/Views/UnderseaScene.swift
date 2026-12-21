@@ -16,16 +16,18 @@ struct UnderseaScene: View {
         var id: Int { business }
     }
 
-    // Back to front.
+    // Back to front. The header's text covers the top left of the canvas and the surge pill
+    // its top right, so everything sits low, with the floaters on the right. Laid out for the
+    // 260-point header in SceneHeader, and checked on iPhone SE, 16e, 17 and Pro Max widths.
     private static let placements: [Placement] = [
-        Placement(business: 7, x: 196, y: 104, size: 100),
-        Placement(business: 5, x: 104, y: 134, size: 74),
-        Placement(business: 1, x: 26, y: 122, size: 80),
-        Placement(business: 0, x: 88, y: 176, size: 38),
-        Placement(business: 2, x: 174, y: 176, size: 46),
-        Placement(business: 3, x: 168, y: 96, size: 46, bobs: true),
-        Placement(business: 4, x: 248, y: 42, size: 72, bobs: true, bobDelay: 2),
-        Placement(business: 6, x: 268, y: 122, size: 50, bobs: true, bobDelay: 1),
+        Placement(business: 7, x: 226, y: 118, size: 98),
+        Placement(business: 1, x: 30, y: 150, size: 72),
+        Placement(business: 5, x: 96, y: 160, size: 64),
+        Placement(business: 6, x: 186, y: 160, size: 40, bobs: true, bobDelay: 1),
+        Placement(business: 0, x: 74, y: 196, size: 36),
+        Placement(business: 2, x: 160, y: 196, size: 42),
+        Placement(business: 3, x: 196, y: 128, size: 38, bobs: true),
+        Placement(business: 4, x: 262, y: 108, size: 58, bobs: true, bobDelay: 2),
     ]
 
     private struct Bubble { let x, y, r, period, delay: Double }
@@ -39,8 +41,9 @@ struct UnderseaScene: View {
 
     private struct Fish { let y, length, period, delay: Double; let color: Color }
     private static let fish: [Fish] = [
-        Fish(y: 70, length: 20, period: 22, delay: 0, color: Color(hex: 0xFF9B80)),
-        Fish(y: 120, length: 16, period: 31, delay: 12, color: Color(hex: 0xFFE08A)),
+        // Lanes below the header text: one in open water, one weaving behind the sea floor.
+        Fish(y: 148, length: 18, period: 22, delay: 0, color: Color(hex: 0xFF9B80)),
+        Fish(y: 186, length: 14, period: 31, delay: 12, color: Color(hex: 0xFFE08A)),
     ]
 
     var body: some View {

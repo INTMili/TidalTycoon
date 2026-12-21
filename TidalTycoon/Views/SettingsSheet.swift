@@ -24,7 +24,9 @@ struct SettingsSheet: View {
                     Text("Sounds follow your phone's silent switch and never stop your music. Reminders tell you when your tide surge is ready and when your managers' vaults are full.")
                 }
                 Section {
+                    // Explicit color: the app-wide ink foreground style would otherwise win over the destructive red.
                     Button("Erase all progress", role: .destructive) { confirmErase = true }
+                        .foregroundStyle(Theme.coral)
                 } footer: {
                     Text(version)
                 }
