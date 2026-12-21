@@ -19,8 +19,9 @@ struct SettingsSheet: View {
                 Section {
                     Toggle("Sound effects", isOn: $store.soundOn)
                     Toggle("Vibration", isOn: $store.hapticsOn)
+                    Toggle("Reminders", isOn: $store.remindersOn)
                 } footer: {
-                    Text("Sounds follow your phone's silent switch and never stop your music.")
+                    Text("Sounds follow your phone's silent switch and never stop your music. Reminders tell you when your tide surge is ready and when your managers' vaults are full.")
                 }
                 Section {
                     Button("Erase all progress", role: .destructive) { confirmErase = true }

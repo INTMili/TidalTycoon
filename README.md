@@ -31,7 +31,9 @@ You need a Mac with **Xcode 16 or newer**.
 | **Milestones** | Owning 10, 25, 50, 100, 150 … 500 of a business doubles its profit each time. |
 | **Upgrades** | 28 one-time ×3 boosts: three per business, plus four "tides" that boost everything. |
 | **High tide (prestige)** | Reset cash, businesses, managers and upgrades for moonstones. Each moonstone is +2% to all profit. You can claim `floor(sqrt(all-time earnings / 1e9))` moonstones in total. |
+| **Tide surge** | A free ×2 profit boost for 10 minutes. It recharges 4 hours after you start it, even while the app is closed. |
 | **Buy amounts** | ×1, ×10, ×100, Next milestone, Max. |
+| **Feel** | Sound effects (they follow the silent switch and never stop your music), vibration, and floating "+coins" when a business pays out. Both can be turned off in Settings (gear icon). |
 
 A simulated greedy player opens every business in about 90 minutes. The first high tide is worth taking after 2–3 hours, for roughly +40–150% profit.
 
@@ -44,7 +46,9 @@ TidalTycoon/                  The app target
   TidalTycoonApp.swift        Entry point; pauses and resumes the game with the app
   Store/GameStore.swift       Game loop (30 updates/s), autosave, offline earnings, toasts
   Store/SaveFile.swift        JSON save in Application Support
-  Views/                      SwiftUI screens: scene header, Build, Managers, Upgrades, High tide
+  Store/SoundPlayer.swift     Sound effects
+  Sounds/                     The effects, as small WAV files
+  Views/                      SwiftUI screens: scene header, Build, Managers, Upgrades, High tide, Settings
   Assets.xcassets/            App icon, sprites, scene backdrop, colors
 Packages/TycoonCore/          Game rules as a Swift package, with no UI code
   Sources/TycoonCore/
@@ -56,6 +60,9 @@ Packages/TycoonCore/          Game rules as a Swift package, with no UI code
 web/index.html                Playable web version
 tools/sim.js                  Simulates a player to check pacing
 tools/render-assets.js        Re-renders the sprites and icon from the SVG art in web/index.html
+tools/make-sounds.py          Re-synthesizes the sound effects
+tools/ci-screenshots.sh       Builds, tests and screenshots the app in a simulator (used by CI)
+.github/workflows/ci.yml      Runs all of that on a GitHub macOS machine for every push
 ```
 
 ## Common tasks
@@ -66,13 +73,17 @@ tools/render-assets.js        Re-renders the sprites and icon from the SVG art i
 
 **Add a business.** Add a `BusinessSpec` to `Balance.businesses`. Draw a 64×64 `<symbol id="s-yourid">` in `web/index.html`, then run `node tools/render-assets.js && python3 tools/flatten-icon.py` (needs Node with Playwright, and Python with Pillow). Finally, give it a spot in `UnderseaScene.placements`. Existing saves pick up the new business automatically.
 
+**Check a change without a Mac.** Every push runs the CI workflow on a GitHub macOS machine. It runs the tests, builds the app, and saves screenshots of every screen; you can download them from the run's page under **Actions**.
+
+**Take screenshots yourself.** Debug builds accept `-startTab managers` (or `upgrades`, `tide`) as a launch argument. `tools/ci-screenshots.sh` shows how to seed a save and capture each screen, which is also a head start on App Store screenshots.
+
 **Play the web demo.** Open `web/index.html` in any browser. Progress saves in the browser.
 
 ## Ideas for what's next
 
 - **Sound and juice:** coin sounds, particle bursts on milestones, a satisfying cash counter.
 - **More content:** a second ocean after a few high tides, events, achievements.
-- **Retention:** daily rewards, and timed boosts (for example ×2 profit for 10 minutes).
-- **Money, if you want it:** rewarded ads for boosts or doubled offline earnings (Google AdMob), or a one-time "double profit forever" in-app purchase (StoreKit 2).
+- **Retention:** daily rewards, achievements, surge reminders by notification.
+- **Money, if you want it:** a rewarded ad to skip the surge cooldown or double offline earnings (Google AdMob), or a one-time "double profit forever" in-app purchase (StoreKit 2).
 - **Platform:** iCloud save sync, Game Center leaderboards, and iPad layout (the app is iPhone-only for now).
 - **Shipping:** set your Team and bundle ID, add screenshots in App Store Connect, archive (Product ▸ Archive), and upload through TestFlight.

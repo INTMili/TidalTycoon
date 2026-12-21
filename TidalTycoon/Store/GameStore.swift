@@ -42,10 +42,17 @@ final class GameStore: ObservableObject {
     @Published var hapticsOn: Bool {
         didSet { UserDefaults.standard.set(hapticsOn, forKey: Self.hapticsKey) }
     }
+    @Published var remindersOn: Bool {
+        didSet {
+            UserDefaults.standard.set(remindersOn, forKey: Self.remindersKey)
+            if remindersOn { Reminders.requestPermission() } else { Reminders.clear() }
+        }
+    }
 
     private static let buyAmountKey = "buyAmount"
     private static let soundKey = "soundOn"
     private static let hapticsKey = "hapticsOn"
+    private static let remindersKey = "remindersOn"
     private static let frameNanoseconds: UInt64 = 33_000_000 // about 30 updates a second
     private static let autosaveInterval: Double = 10
 
@@ -63,11 +70,12 @@ final class GameStore: ObservableObject {
         let saved = UserDefaults.standard.string(forKey: Self.buyAmountKey)
         buyAmount = saved.flatMap(BuyAmount.init(rawValue:)) ?? .one
         let defaults = UserDefaults.standard
-        defaults.register(defaults: [Self.soundKey: true, Self.hapticsKey: true])
+        defaults.register(defaults: [Self.soundKey: true, Self.hapticsKey: true, Self.remindersKey: true])
         let player = SoundPlayer()
         sounds = player
         soundOn = defaults.bool(forKey: Self.soundKey)
         hapticsOn = defaults.bool(forKey: Self.hapticsKey)
+        remindersOn = defaults.bool(forKey: Self.remindersKey)
         player.isEnabled = soundOn
     }
 
@@ -76,6 +84,7 @@ final class GameStore: ObservableObject {
     /// Called when the app becomes active: pays out time away, then starts the loop.
     func resume() {
         guard loop == nil else { return }
+        Reminders.clear()
         let away = Date().timeIntervalSince(state.lastSaved)
         if away > 5 { creditTimeAway(away) }
         lastTick = Date()
@@ -92,6 +101,7 @@ final class GameStore: ObservableObject {
         loop?.cancel()
         loop = nil
         save()
+        if remindersOn { Reminders.schedule(for: state) }
     }
 
     private func tick() {
@@ -168,6 +178,7 @@ final class GameStore: ObservableObject {
         guard state.startSurge() else { return }
         celebrationCount += 1
         sounds.play(.surge)
+        if remindersOn { Reminders.requestPermission() }
         show("Tide surge! Every profit ×\(Format.number(Balance.surgeMultiplier)) for \(Int(Balance.surgeDuration / 60)) minutes")
     }
 
