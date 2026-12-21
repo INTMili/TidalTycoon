@@ -16,6 +16,10 @@ public struct GameState: Codable, Equatable, Sendable {
     /// Seconds into the current cycle.
     public var progress: [Double]
     public var upgrades: Set<String>
+    /// Seconds left on an active tide surge (0 when none is running).
+    public var surgeRemaining: Double
+    /// Seconds until the next tide surge can start.
+    public var surgeCooldownRemaining: Double
     public var lastSaved: Date
 
     /// A new game: one shell stall and no cash.
@@ -31,6 +35,8 @@ public struct GameState: Codable, Equatable, Sendable {
         running = Array(repeating: false, count: count)
         progress = Array(repeating: 0, count: count)
         upgrades = []
+        surgeRemaining = 0
+        surgeCooldownRemaining = 0
         lastSaved = now
     }
 
@@ -40,6 +46,7 @@ public struct GameState: Codable, Equatable, Sendable {
     private enum CodingKeys: String, CodingKey {
         case version, cash, earnedThisTide, earnedAllTime, moonstones
         case owned, hasManager, running, progress, upgrades, lastSaved
+        case surgeRemaining, surgeCooldownRemaining
     }
 
     public init(from decoder: Decoder) throws {
@@ -55,6 +62,8 @@ public struct GameState: Codable, Equatable, Sendable {
         progress = try Self.fit(c.decodeIfPresent([Double].self, forKey: .progress), to: progress)
         let knownUpgrades = Set(Balance.upgrades.map(\.id))
         upgrades = (try c.decodeIfPresent(Set<String>.self, forKey: .upgrades) ?? []).intersection(knownUpgrades)
+        surgeRemaining = try c.decodeIfPresent(Double.self, forKey: .surgeRemaining) ?? 0
+        surgeCooldownRemaining = try c.decodeIfPresent(Double.self, forKey: .surgeCooldownRemaining) ?? 0
         lastSaved = try c.decodeIfPresent(Date.self, forKey: .lastSaved) ?? Date()
     }
 
@@ -70,6 +79,8 @@ public struct GameState: Codable, Equatable, Sendable {
         try c.encode(running, forKey: .running)
         try c.encode(progress, forKey: .progress)
         try c.encode(upgrades.sorted(), forKey: .upgrades)
+        try c.encode(surgeRemaining, forKey: .surgeRemaining)
+        try c.encode(surgeCooldownRemaining, forKey: .surgeCooldownRemaining)
         try c.encode(lastSaved, forKey: .lastSaved)
     }
 

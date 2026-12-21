@@ -51,6 +51,12 @@ struct BusinessRow: View {
             }
             .buttonStyle(PressableStyle())
             .disabled(owned == 0)
+            .overlay(alignment: .top) {
+                if let pop = store.payoutPops[index] {
+                    FloatingAmount(text: "+" + Format.number(pop.amount))
+                        .id(pop.id)
+                }
+            }
             .accessibilityLabel(managed ? spec.name : "Run \(spec.name)")
 
             VStack(alignment: .leading, spacing: 6) {

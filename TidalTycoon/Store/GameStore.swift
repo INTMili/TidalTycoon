@@ -8,6 +8,12 @@ struct WelcomeBack: Identifiable {
     let earnings: Double
 }
 
+/// The latest payout of one business, shown as a floating "+coins" label.
+struct PayoutPop: Identifiable, Equatable {
+    let id = UUID()
+    let amount: Double
+}
+
 struct Toast: Identifiable, Equatable {
     let id = UUID()
     let message: String
@@ -22,15 +28,29 @@ final class GameStore: ObservableObject {
     }
     @Published var welcomeBack: WelcomeBack?
     @Published private(set) var toast: Toast?
+    @Published private(set) var payoutPops: [Int: PayoutPop] = [:]
     /// Bumped on every purchase and milestone so views can play haptics.
     @Published private(set) var purchaseCount = 0
     @Published private(set) var celebrationCount = 0
 
+    @Published var soundOn: Bool {
+        didSet {
+            UserDefaults.standard.set(soundOn, forKey: Self.soundKey)
+            sounds.isEnabled = soundOn
+        }
+    }
+    @Published var hapticsOn: Bool {
+        didSet { UserDefaults.standard.set(hapticsOn, forKey: Self.hapticsKey) }
+    }
+
     private static let buyAmountKey = "buyAmount"
+    private static let soundKey = "soundOn"
+    private static let hapticsKey = "hapticsOn"
     private static let frameNanoseconds: UInt64 = 33_000_000 // about 30 updates a second
     private static let autosaveInterval: Double = 10
 
     private let saveFile: SaveFile
+    private let sounds: SoundPlayer
     private var loop: Task<Void, Never>?
     private var toastTask: Task<Void, Never>?
     private var lastTick = Date()
@@ -42,6 +62,13 @@ final class GameStore: ObservableObject {
         state = file.load() ?? GameState()
         let saved = UserDefaults.standard.string(forKey: Self.buyAmountKey)
         buyAmount = saved.flatMap(BuyAmount.init(rawValue:)) ?? .one
+        let defaults = UserDefaults.standard
+        defaults.register(defaults: [Self.soundKey: true, Self.hapticsKey: true])
+        let player = SoundPlayer()
+        sounds = player
+        soundOn = defaults.bool(forKey: Self.soundKey)
+        hapticsOn = defaults.bool(forKey: Self.hapticsKey)
+        player.isEnabled = soundOn
     }
 
     // MARK: Lifecycle
@@ -75,7 +102,9 @@ final class GameStore: ObservableObject {
             // The loop was held up (debugger, system pause): treat it as time away.
             creditTimeAway(elapsed)
         } else {
-            state.advance(by: elapsed)
+            for payout in state.advance(by: elapsed) {
+                payoutPops[payout.business] = PayoutPop(amount: payout.amount)
+            }
         }
         sinceSave += elapsed
         if sinceSave >= Self.autosaveInterval {
@@ -99,12 +128,16 @@ final class GameStore: ObservableObject {
     // MARK: Player actions
 
     func tap(_ index: Int) {
-        state.tap(index)
+        if state.tap(index) { sounds.play(.tap) }
     }
 
     func buy(_ index: Int) {
         guard let events = state.buy(index, amount: buyAmount) else { return }
         purchaseCount += 1
+        let reachedMilestone = events.contains {
+            if case .milestone = $0 { return true } else { return false }
+        }
+        sounds.play(reachedMilestone ? .milestone : .buy)
         for event in events {
             switch event {
             case .opened(let i):
@@ -119,6 +152,7 @@ final class GameStore: ObservableObject {
     func hireManager(_ index: Int) {
         guard state.hireManager(index) else { return }
         purchaseCount += 1
+        sounds.play(.hire)
         let spec = Balance.businesses[index]
         show("\(spec.managerName) now runs your \(spec.name.lowercased())")
     }
@@ -126,13 +160,22 @@ final class GameStore: ObservableObject {
     func buyUpgrade(_ upgrade: UpgradeSpec) {
         guard state.buyUpgrade(upgrade.id) else { return }
         purchaseCount += 1
+        sounds.play(.buy)
         show("\(upgrade.name): \(upgrade.detail.lowercased())")
+    }
+
+    func startSurge() {
+        guard state.startSurge() else { return }
+        celebrationCount += 1
+        sounds.play(.surge)
+        show("Tide surge! Every profit ×\(Format.number(Balance.surgeMultiplier)) for \(Int(Balance.surgeDuration / 60)) minutes")
     }
 
     func rideHighTide() {
         let gained = state.rideHighTide()
         guard gained > 0 else { return }
         celebrationCount += 1
+        sounds.play(.tide)
         save()
         show("The tide brought \(Format.number(gained)) moonstones")
     }

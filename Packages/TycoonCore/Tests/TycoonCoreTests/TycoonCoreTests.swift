@@ -60,9 +60,9 @@ final class GameStateTests: XCTestCase {
         XCTAssertEqual(s.cash, 0, "nothing runs until you tap")
         XCTAssertTrue(s.tap(0))
         XCTAssertFalse(s.tap(0), "already running")
-        s.advance(by: 0.5)
+        XCTAssertEqual(s.advance(by: 0.5), [])
         XCTAssertEqual(s.cash, 0)
-        s.advance(by: 0.6)
+        XCTAssertEqual(s.advance(by: 0.6), [CyclePayout(business: 0, amount: 1)])
         XCTAssertEqual(s.cash, 1)
         s.advance(by: 5)
         XCTAssertEqual(s.cash, 1, "one tap, one cycle")
@@ -160,6 +160,60 @@ final class GameStateTests: XCTestCase {
         XCTAssertEqual(Array(loaded.owned.prefix(3)), [3, 2, 0])
         XCTAssertEqual(loaded.hasManager[0], true)
         XCTAssertTrue(loaded.upgrades.isEmpty)
+    }
+}
+
+final class SurgeTests: XCTestCase {
+    func testSurgeDoublesProfitThenCoolsDown() {
+        var s = GameState()
+        let base = s.revenuePerCycle(0)
+        XCTAssertTrue(s.canStartSurge)
+        XCTAssertTrue(s.startSurge())
+        XCTAssertEqual(s.revenuePerCycle(0), base * Balance.surgeMultiplier)
+        XCTAssertFalse(s.startSurge(), "already running")
+
+        for _ in 0..<Int(Balance.surgeDuration) { s.advance(by: 1) }
+        XCTAssertFalse(s.isSurging)
+        XCTAssertEqual(s.revenuePerCycle(0), base)
+        XCTAssertFalse(s.canStartSurge, "still cooling down")
+
+        s.advance(by: 4) // the game loop never sends more than a few seconds at once
+        XCTAssertEqual(s.surgeCooldownRemaining, Balance.surgeCooldown - Balance.surgeDuration - 4, accuracy: 1e-6)
+        s.applyOfflineProgress(seconds: Balance.surgeCooldown)
+        XCTAssertTrue(s.canStartSurge)
+    }
+
+    func testOfflineOnlyBoostsTheSurgedPart() {
+        var s = GameState()
+        s.hasManager[0] = true // 1 coin per second
+        s.startSurge()
+        let earned = s.applyOfflineProgress(seconds: Balance.surgeDuration * 2)
+        XCTAssertEqual(earned, Balance.surgeDuration * 2 + Balance.surgeDuration * 1, accuracy: 1e-6)
+        XCTAssertFalse(s.isSurging)
+    }
+
+    func testCooldownFinishesWhileAway() {
+        var s = GameState()
+        s.startSurge()
+        s.applyOfflineProgress(seconds: Balance.surgeCooldown - 1)
+        XCTAssertFalse(s.canStartSurge)
+        s.applyOfflineProgress(seconds: 1)
+        XCTAssertTrue(s.canStartSurge)
+    }
+
+    func testSurgeSurvivesTheHighTide() {
+        var s = GameState()
+        s.earn(1e11)
+        s.startSurge()
+        s.rideHighTide()
+        XCTAssertTrue(s.isSurging)
+        XCTAssertFalse(s.canStartSurge)
+    }
+
+    func testOldSavesHaveNoSurge() throws {
+        let s = try JSONDecoder().decode(GameState.self, from: Data(#"{"cash": 1}"#.utf8))
+        XCTAssertEqual(s.surgeRemaining, 0)
+        XCTAssertTrue(s.canStartSurge)
     }
 }
 

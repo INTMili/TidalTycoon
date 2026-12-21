@@ -53,6 +53,12 @@ public enum Balance {
     /// Managers earn for at most this long while the app is closed.
     public static let offlineCap: Double = 8 * 3600
 
+    /// Tide surge: a free profit boost the player switches on, then waits out a cooldown.
+    public static let surgeMultiplier: Double = 2
+    public static let surgeDuration: Double = 10 * 60
+    /// Counted from the moment a surge starts.
+    public static let surgeCooldown: Double = 4 * 3600
+
     public static let upgrades: [UpgradeSpec] = {
         var list: [UpgradeSpec] = []
         let tiers: [Double] = [1e3, 1e6, 1e9]

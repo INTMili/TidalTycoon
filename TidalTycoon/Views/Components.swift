@@ -124,6 +124,29 @@ struct PriceButton: View {
     }
 }
 
+/// "+12.3K" that rises off a business tile and fades when a cycle pays out.
+struct FloatingAmount: View {
+    let text: String
+    @State private var risen = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        Text(text)
+            .font(.system(size: 15, weight: .heavy, design: .rounded))
+            .monospacedDigit()
+            .foregroundStyle(Theme.gold)
+            .shadow(color: .black.opacity(0.45), radius: 2, y: 1)
+            .fixedSize()
+            .offset(y: risen ? -34 : -4)
+            .opacity(risen ? 0 : 1)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+            .onAppear {
+                withAnimation(.easeOut(duration: reduceMotion ? 0.3 : 0.9)) { risen = true }
+            }
+    }
+}
+
 /// Small aqua "Hired" / "Owned" label that takes the price button's place.
 struct DoneLabel: View {
     let text: String

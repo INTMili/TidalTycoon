@@ -5,7 +5,6 @@ import TycoonCore
 struct HighTideView: View {
     @EnvironmentObject private var store: GameStore
     @State private var confirmTide = false
-    @State private var confirmErase = false
 
     var body: some View {
         let state = store.state
@@ -64,11 +63,6 @@ struct HighTideView: View {
                 }
                 .buttonStyle(PressableStyle())
                 .disabled(claim <= 0)
-
-                Button("Erase all progress") { confirmErase = true }
-                    .font(.subheadline.weight(.heavy))
-                    .foregroundStyle(Theme.soft)
-                    .frame(minHeight: 44)
             }
             .padding(16)
         }
@@ -79,12 +73,6 @@ struct HighTideView: View {
             Button("Ride it") { store.rideHighTide() }
         } message: {
             Text(tideMessage)
-        }
-        .alert("Erase everything?", isPresented: $confirmErase) {
-            Button("Keep playing", role: .cancel) {}
-            Button("Erase", role: .destructive) { store.eraseEverything() }
-        } message: {
-            Text("This clears your cash, businesses and moonstones. It can't be undone.")
         }
     }
 }

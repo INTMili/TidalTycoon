@@ -5,6 +5,12 @@ public enum BuyAmount: String, CaseIterable, Codable, Sendable {
     case one, ten, hundred, nextMilestone, max
 }
 
+/// One business finishing one or more cycles during `advance(by:)`.
+public struct CyclePayout: Equatable, Sendable {
+    public let business: Int
+    public let amount: Double
+}
+
 /// Things worth celebrating in the UI after a purchase.
 public enum GameEvent: Equatable, Sendable {
     case opened(business: Int)
@@ -58,9 +64,13 @@ public enum Economy {
 extension GameState {
     public var moonstoneMultiplier: Double { 1 + Balance.moonstoneBonus * moonstones }
 
-    /// Every profit multiplier for one business: milestones × moonstones × upgrades.
+    public var isSurging: Bool { surgeRemaining > 0 }
+    public var canStartSurge: Bool { surgeRemaining <= 0 && surgeCooldownRemaining <= 0 }
+    public var surgeMultiplier: Double { isSurging ? Balance.surgeMultiplier : 1 }
+
+    /// Every profit multiplier for one business: milestones × moonstones × upgrades × surge.
     public func multiplier(_ index: Int) -> Double {
-        var m = Economy.milestoneMultiplier(owned: owned[index]) * moonstoneMultiplier
+        var m = Economy.milestoneMultiplier(owned: owned[index]) * moonstoneMultiplier * surgeMultiplier
         for upgrade in Balance.upgrades where upgrades.contains(upgrade.id) {
             if upgrade.businessIndex == nil || upgrade.businessIndex == index { m *= upgrade.multiplier }
         }
@@ -176,33 +186,58 @@ extension GameState {
         return true
     }
 
+    /// Starts a tide surge if one is ready.
+    @discardableResult
+    public mutating func startSurge() -> Bool {
+        guard canStartSurge else { return false }
+        surgeRemaining = Balance.surgeDuration
+        surgeCooldownRemaining = Balance.surgeCooldown
+        return true
+    }
+
+    private mutating func runSurgeClock(_ seconds: Double) {
+        surgeRemaining = Swift.max(0, surgeRemaining - seconds)
+        surgeCooldownRemaining = Swift.max(0, surgeCooldownRemaining - seconds)
+    }
+
     /// Runs the game forward while it's open. Managed businesses loop; tapped ones finish once.
-    public mutating func advance(by seconds: Double) {
-        guard seconds > 0 else { return }
+    /// Returns what each business paid out, for on-screen feedback.
+    @discardableResult
+    public mutating func advance(by seconds: Double) -> [CyclePayout] {
+        guard seconds > 0 else { return [] }
+        defer { runSurgeClock(seconds) }
+        var payouts: [CyclePayout] = []
         for i in owned.indices where owned[i] > 0 && (hasManager[i] || running[i]) {
             let cycle = Balance.businesses[i].cycleTime
             progress[i] += seconds
             guard progress[i] >= cycle else { continue }
+            let amount: Double
             if hasManager[i] {
                 let cycles = (progress[i] / cycle).rounded(.down)
-                earn(revenuePerCycle(i) * cycles)
+                amount = revenuePerCycle(i) * cycles
                 progress[i] -= cycles * cycle
             } else {
-                earn(revenuePerCycle(i))
+                amount = revenuePerCycle(i)
                 progress[i] = 0
                 running[i] = false
             }
+            earn(amount)
+            payouts.append(CyclePayout(business: i, amount: amount))
         }
+        return payouts
     }
 
     /// Credits time spent away, capped at `Balance.offlineCap`. Returns the coins earned.
     @discardableResult
     public mutating func applyOfflineProgress(seconds: Double) -> Double {
         let away = Swift.min(Swift.max(0, seconds), Balance.offlineCap)
+        // Only the part of the time away that the surge covered earns the surge bonus.
+        let surged = Swift.min(surgeRemaining, away)
         var earned = 0.0
         for i in owned.indices where owned[i] > 0 {
             if hasManager[i] {
-                earned += incomePerSecond(i) * away
+                let rate = incomePerSecond(i)
+                earned += rate * surged + rate / surgeMultiplier * (away - surged)
             } else if running[i] {
                 if progress[i] + away >= Balance.businesses[i].cycleTime {
                     earned += revenuePerCycle(i)
@@ -214,6 +249,7 @@ extension GameState {
             }
         }
         earn(earned)
+        runSurgeClock(Swift.max(0, seconds)) // the cooldown runs on real time, not the capped time
         return earned
     }
 
@@ -225,6 +261,8 @@ extension GameState {
         var fresh = GameState(now: now)
         fresh.moonstones = moonstones + gained
         fresh.earnedAllTime = earnedAllTime
+        fresh.surgeRemaining = surgeRemaining
+        fresh.surgeCooldownRemaining = surgeCooldownRemaining
         self = fresh
         return gained
     }

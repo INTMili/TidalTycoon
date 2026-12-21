@@ -61,22 +61,37 @@ struct RootView: View {
         }
         .sheet(item: $store.welcomeBack) { info in
             WelcomeBackSheet(info: info)
+                .preferredColorScheme(.dark)
         }
-        .sensoryFeedback(.impact(weight: .light), trigger: store.purchaseCount)
-        .sensoryFeedback(.success, trigger: store.celebrationCount)
+        .sensoryFeedback(.impact(weight: .light), trigger: store.purchaseCount) { _, _ in store.hapticsOn }
+        .sensoryFeedback(.success, trigger: store.celebrationCount) { _, _ in store.hapticsOn }
     }
 }
 
 /// Cash, income and the undersea scene.
 struct SceneHeader: View {
     @EnvironmentObject private var store: GameStore
+    @State private var showSettings = false
 
     var body: some View {
         let state = store.state
         VStack(alignment: .leading, spacing: 6) {
-            Text("Tidal Tycoon")
-                .font(.system(size: 15, weight: .bold, design: .rounded))
-                .foregroundStyle(Theme.aqua)
+            HStack {
+                Text("Tidal Tycoon")
+                    .font(.system(size: 15, weight: .bold, design: .rounded))
+                    .foregroundStyle(Theme.aqua)
+                Spacer()
+                Button {
+                    showSettings = true
+                } label: {
+                    Image(systemName: "gearshape.fill")
+                        .font(.system(size: 17, weight: .semibold))
+                        .foregroundStyle(Theme.soft)
+                        .frame(width: 44, height: 32)
+                        .contentShape(Rectangle())
+                }
+                .accessibilityLabel("Settings")
+            }
             HStack(spacing: 10) {
                 Image("Coin")
                     .resizable()
@@ -91,6 +106,8 @@ struct SceneHeader: View {
             HStack(spacing: 4) {
                 Text(Format.number(state.idleIncomePerSecond)).fontWeight(.heavy)
                 Text("per second").foregroundStyle(Theme.soft)
+                Spacer(minLength: 8)
+                SurgeButton()
             }
             .font(.system(size: 17, weight: .bold, design: .rounded))
             Spacer(minLength: 0)
@@ -99,6 +116,11 @@ struct SceneHeader: View {
         .padding(.top, 8)
         .frame(maxWidth: .infinity, alignment: .leading)
         .frame(height: 230)
+        .sheet(isPresented: $showSettings) {
+            SettingsSheet()
+                .environmentObject(store)
+                .preferredColorScheme(.dark)
+        }
         .background {
             UnderseaScene(owned: state.owned)
                 .overlay {
@@ -109,7 +131,6 @@ struct SceneHeader: View {
                 }
                 .ignoresSafeArea(edges: .top)
         }
-        .accessibilityElement(children: .combine)
     }
 }
 

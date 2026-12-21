@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Tidal Tycoon</title>
-<meta name="claude:search" content="Tidal Tycoon is an idle tycoon game set under the sea. You sell shells, then open kelp farms, pearl divers, reef tours, a sub dock, a deep lab, a glow plant and a sunken city, hire managers to run them, buy profit upgrades and reset at high tide for moonstones that boost income. It has a deep teal underwater scene with drawn sprites, coral buttons and a phone-friendly business list, like classic clicker and incremental games.">
+<meta name="claude:search" content="Tidal Tycoon is an idle tycoon game set under the sea. You sell shells, then open kelp farms, pearl divers, reef tours, a sub dock, a deep lab, a glow plant and a sunken city, hire managers to run them, buy profit upgrades and switch on a tide surge for double profit and reset at high tide for moonstones that boost income. It has a deep teal underwater scene with drawn sprites, coral buttons and a phone-friendly business list, like classic clicker and incremental games.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -27,7 +27,13 @@ p{margin:0}
 .brand{font:700 15px/1 Fredoka,system-ui,sans-serif;color:var(--aqua)}
 .cash{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:clamp(36px,9vw,50px)}
 .cash svg{width:.75em;height:.75em;flex:none}
-.rate{margin-top:6px;color:var(--soft);font-weight:700}
+.rate{color:var(--soft);font-weight:700}
+.raterow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:6px}
+.surge{display:grid;text-align:left;line-height:1.15;padding:7px 14px;border-radius:22px;background:var(--gold);color:#2b1d00;min-height:44px;flex:none}
+.surge b{font:700 14px Fredoka,sans-serif}.surge span{font-size:12px;font-weight:800}
+.surge.on{background:var(--aqua);color:#032a33}
+.surge:disabled{cursor:default}
+.surge:disabled:not(.on){background:#042431d9;color:var(--soft)}
 .rate b{color:var(--ink)}
 .side{display:none}
 
@@ -50,6 +56,8 @@ p{margin:0}
 .tile svg{width:58px;height:58px}
 .tile .n{position:absolute;bottom:-6px;left:50%;transform:translateX(-50%);padding:0 8px;border-radius:9px;background:var(--deep);font:700 13px/20px Fredoka,sans-serif;white-space:nowrap}
 .tile.idle{box-shadow:0 0 0 3px var(--gold)}
+.tile .pop{position:absolute;top:-6px;left:50%;transform:translateX(-50%);font:700 15px Fredoka,sans-serif;color:var(--gold);text-shadow:0 1px 2px #000a;white-space:nowrap;pointer-events:none;animation:float .9s ease-out forwards}
+@keyframes float{to{transform:translate(-50%,-30px);opacity:0}}
 .tile.pop{animation:pop .25s ease-out}
 @keyframes pop{50%{transform:scale(.9)}}
 .tile.locked svg{opacity:.25}
@@ -102,7 +110,7 @@ details summary{cursor:pointer;color:var(--soft);font-weight:800;padding:14px 4p
 @keyframes bob{to{transform:translateY(-6px)}}
 .ghost{opacity:.13}
 .spr{transition:opacity .6s}
-@media (prefers-reduced-motion:reduce){.bub,.swim,.bob,.tile.pop,.toast{animation:none}.spr{transition:none}}
+@media (prefers-reduced-motion:reduce){.bub,.swim,.bob,.tile.pop,.toast{animation:none}.tile .pop{animation-duration:.3s}.spr{transition:none}}
 
 @media (min-width:900px){
   .app{grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:28px;padding:28px}
@@ -166,7 +174,7 @@ details summary{cursor:pointer;color:var(--soft);font-weight:800;padding:14px 4p
       <div class="hud">
         <p class="brand">Tidal Tycoon</p>
         <p class="cash num"><svg aria-hidden="true"><use href="#s-coin"/></svg><span id="cash">0</span></p>
-        <p class="rate"><b id="rate">0</b> per second</p>
+        <div class="raterow"><p class="rate"><b id="rate">0</b> per second</p><button class="surge" id="surge" data-act="surge"><b id="surgeT">Tide surge</b><span id="surgeD">×2 for 10 min</span></button></div>
       </div>
     </div>
     <div class="side">
@@ -248,6 +256,7 @@ const UPG = [];
 [1e10,1e13,1e16,1e19].forEach((c,k)=>UPG.push({id:'all'+(k+1), biz:-1, mult:3, cost:c, name:TIDES[k], desc:'Every business ×3'}));
 UPG.sort((a,b)=>a.cost-b.cost);
 const STONE_UNIT = 1e9, STONE_BONUS = 0.02, OFFLINE_CAP = 8*3600, KEY = 'tidal-tycoon-v1';
+const SURGE_MULT = 2, SURGE_TIME = 10*60, SURGE_COOL = 4*3600;
 
 // ---------- Economy ----------
 const costOf = (i,n,k)=>{const b=BIZ[i]; return b.cost*b.g**n*(b.g**k-1)/(b.g-1);};
@@ -257,7 +266,8 @@ const nextMs = n=>MILESTONES.find(m=>m>n);
 const stonesFor = e=>Math.floor(Math.sqrt(e/STONE_UNIT));
 const stoneMult = ()=>1+STONE_BONUS*S.stones;
 let S, have = new Set();
-function mult(i){let m=msMult(S.owned[i])*stoneMult(); for(const u of UPG) if((u.biz===i||u.biz===-1)&&have.has(u.id)) m*=u.mult; return m;}
+const surgeMult = ()=>S.surge>0?SURGE_MULT:1;
+function mult(i){let m=msMult(S.owned[i])*stoneMult()*surgeMult(); for(const u of UPG) if((u.biz===i||u.biz===-1)&&have.has(u.id)) m*=u.mult; return m;}
 const cycleRev = i=>BIZ[i].rev*S.owned[i]*mult(i);
 const rate = i=>cycleRev(i)/BIZ[i].t;
 const idleRate = ()=>BIZ.reduce((a,_,i)=>a+(S.mgr[i]&&S.owned[i]?rate(i):0),0);
@@ -281,7 +291,7 @@ function fmtT(s){
 }
 
 // ---------- State ----------
-const fresh = ()=>({v:1,cash:0,run:0,life:0,stones:0,owned:[1,0,0,0,0,0,0,0],mgr:BIZ.map(()=>false),upg:[],prog:BIZ.map(()=>0),on:BIZ.map(()=>false),mode:'1',tab:'biz',saved:Date.now()});
+const fresh = ()=>({v:1,cash:0,run:0,life:0,stones:0,owned:[1,0,0,0,0,0,0,0],mgr:BIZ.map(()=>false),upg:[],prog:BIZ.map(()=>0),on:BIZ.map(()=>false),surge:0,cool:0,mode:'1',tab:'biz',saved:Date.now()});
 function sane(d){
   const f=fresh();
   if(!d||d.v!==1) return f;
@@ -300,20 +310,35 @@ function step(dt){
     if(!S.owned[i]||(!S.mgr[i]&&!S.on[i])) continue;
     const T=BIZ[i].t; S.prog[i]+=dt;
     if(S.prog[i]>=T){
-      if(S.mgr[i]){const n=Math.floor(S.prog[i]/T); earn(cycleRev(i)*n); S.prog[i]-=n*T;}
-      else {earn(cycleRev(i)); S.prog[i]=0; S.on[i]=false;}
+      if(S.mgr[i]){const n=Math.floor(S.prog[i]/T), x=cycleRev(i)*n; earn(x); pop(i,x); S.prog[i]-=n*T;}
+      else {const x=cycleRev(i); earn(x); pop(i,x); S.prog[i]=0; S.on[i]=false;}
     }
   }
+  surgeClock(dt);
+}
+function pop(i,amount){
+  const t=S.tab==='biz'&&rows[i]?.tile; if(!t) return;
+  const e=document.createElement('span'); e.className='pop'; e.textContent='+'+fmt(amount);
+  t.append(e); setTimeout(()=>e.remove(),900);
+}
+function surgeClock(sec){S.surge=Math.max(0,S.surge-sec); S.cool=Math.max(0,S.cool-sec);}
+function startSurge(){
+  if(S.surge>0||S.cool>0) return;
+  S.surge=SURGE_TIME; S.cool=SURGE_COOL;
+  toast(`Tide surge! Every profit ×${SURGE_MULT} for ${SURGE_TIME/60} minutes`);
 }
 function away(sec, show){
+  const real=sec;
   sec=Math.min(sec,OFFLINE_CAP);
+  const surged=Math.min(S.surge,sec);
   let got=0;
   BIZ.forEach((b,i)=>{
     if(!S.owned[i]) return;
-    if(S.mgr[i]) got+=rate(i)*sec;
+    if(S.mgr[i]){const r=rate(i); got+=r*surged+r/surgeMult()*(sec-surged);}
     else if(S.on[i]){ if(S.prog[i]+sec>=b.t){got+=cycleRev(i); S.on[i]=false; S.prog[i]=0;} else S.prog[i]+=sec; }
   });
   earn(got);
+  surgeClock(real);
   if(show&&got>0&&sec>=30) openModal(`<svg width="72" height="72" aria-hidden="true"><use href="#s-coin"/></svg><h3 id="mTitle">Welcome back</h3><p class="desc">Your managers kept the tide turning for ${fmtT(sec)}${sec>=OFFLINE_CAP?' (the most they can cover)':''}.</p><p class="num">+${fmt(got)}</p><button class="big" data-act="close" style="width:100%">Collect</button>`);
 }
 
@@ -362,7 +387,7 @@ function tide(){
 }
 function tideGo(){
   const c=claimable();
-  const keep={stones:S.stones+c,life:S.life,mode:S.mode};
+  const keep={stones:S.stones+c,life:S.life,mode:S.mode,surge:S.surge,cool:S.cool};
   S=Object.assign(fresh(),keep); have=new Set();
   closeModal(); buildBiz(); refreshLists(); save();
   toast(`The tide brought ${fmt(c)} moonstones`);
@@ -477,6 +502,13 @@ function drawScene(){
   for(const u of document.querySelectorAll('#sprites .spr')) u.classList.toggle('ghost',!S.owned[+u.dataset.s]);
 }
 
+function drawSurge(){
+  const b=$('surge'), on=S.surge>0, ready=!on&&S.cool<=0;
+  b.classList.toggle('on',on); setD(b,!ready);
+  setT($('surgeT'), on?`×${SURGE_MULT} surge`:ready?'Tide surge':'Next surge');
+  setT($('surgeD'), on?fmtT(S.surge)+' left':ready?`×${SURGE_MULT} for ${SURGE_TIME/60} min`:fmtT(S.cool));
+}
+
 // ---------- Loop ----------
 let last=performance.now(), slow=0, saveT=0, shown=-1;
 function frame(now){
@@ -486,7 +518,7 @@ function frame(now){
   setT($('rate'),fmt(idleRate()));
   if(S.tab==='biz'){ if(shown!==visibleCount()){shown=visibleCount(); buildBiz();} drawBiz(); }
   slow+=dt; saveT+=dt;
-  if(slow>0.25){slow=0; refreshLists(); badges(); drawScene(); if(S.tab==='tide')drawTide();
+  if(slow>0.25){slow=0; refreshLists(); badges(); drawScene(); drawSurge(); if(S.tab==='tide')drawTide();
     setT($('sRun'),fmt(S.run)); setT($('sBonus'),'+'+fmt(S.stones*STONE_BONUS*100)+'%');
     setT($('sLife'),fmt(S.life)); setT($('sMgr'),S.mgr.filter(Boolean).length+' of '+BIZ.length);}
   if(saveT>5){saveT=0; save();}
@@ -499,7 +531,7 @@ document.addEventListener('click',e=>{
   if(t.dataset.tab) return setTab(t.dataset.tab);
   if(t.dataset.mode){S.mode=t.dataset.mode; for(const b of document.querySelectorAll('[data-mode]')) b.setAttribute('aria-pressed',String(b.dataset.mode===S.mode)); return;}
   const i=+t.dataset.i;
-  ({tap:()=>tap(i),buy:()=>buy(i),hire:()=>hire(i),upg:()=>upgrade(t.dataset.id),tide,tideGo,wipe,wipeGo,close:closeModal})[t.dataset.act]?.();
+  ({surge:startSurge,tap:()=>tap(i),buy:()=>buy(i),hire:()=>hire(i),upg:()=>upgrade(t.dataset.id),tide,tideGo,wipe,wipeGo,close:closeModal})[t.dataset.act]?.();
 });
 $('modal').addEventListener('click',e=>{if(e.target===$('modal'))closeModal();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
@@ -514,7 +546,7 @@ function start(d){
   const gone=(Date.now()-S.saved)/1000;
   if(gone>5) away(gone,true);
   setTab(S.tab);
-  shown=visibleCount(); buildBiz(); drawScene(); badges();
+  shown=visibleCount(); buildBiz(); drawScene(); badges(); drawSurge();
   window.claude?.hot?.snapshot?.(()=>({...S,saved:Date.now()}));
   last=performance.now(); requestAnimationFrame(frame);
 }
