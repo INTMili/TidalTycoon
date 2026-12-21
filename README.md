@@ -76,7 +76,7 @@ tools/ci-screenshots.sh       Builds, tests and screenshots the app in a simulat
 
 **Add a business.** Add a `BusinessSpec` to `Balance.businesses`. Draw a 64×64 `<symbol id="s-yourid">` in `web/index.html`, then run `node tools/render-assets.js && python3 tools/flatten-icon.py` (needs Node with Playwright, and Python with Pillow). Finally, give it a spot in `UnderseaScene.placements`. Existing saves pick up the new business automatically.
 
-**Check a change without a Mac.** Every push runs the CI workflow on a GitHub macOS machine. It runs the tests, builds the app, and saves screenshots of every screen; you can download them from the run's page under **Actions**.
+**Check a change without a Mac.** Every push runs the CI workflow on a GitHub macOS machine. It runs the tests, builds the app, and takes screenshots of every screen. The latest screenshots are on the [`screenshots` branch](../../tree/screenshots), which you can view right on GitHub; they're also attached to each run's page under **Actions**.
 
 **Take screenshots yourself.** Debug builds accept `-startTab managers` (or `upgrades`, `tide`) and `-openSheet achievements` (or `settings`) as launch arguments. Set them in Xcode under **Product ▸ Scheme ▸ Edit Scheme ▸ Run ▸ Arguments**. `tools/ci-screenshots.sh` shows how to seed a save and capture each screen, which is also a head start on App Store screenshots.
 
