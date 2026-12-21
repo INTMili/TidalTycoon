@@ -7,7 +7,22 @@ enum GameTab: Hashable {
 
 struct RootView: View {
     @EnvironmentObject private var store: GameStore
-    @State private var tab: GameTab = .build
+    @State private var tab: GameTab = RootView.initialTab
+
+    /// Debug builds accept a launch argument such as `-startTab managers`,
+    /// which is handy for screenshots: `xcrun simctl launch booted <bundle id> -startTab tide`.
+    private static var initialTab: GameTab {
+        #if DEBUG
+        switch UserDefaults.standard.string(forKey: "startTab") {
+        case "managers": return .managers
+        case "upgrades": return .upgrades
+        case "tide": return .tide
+        default: return .build
+        }
+        #else
+        return .build
+        #endif
+    }
 
     var body: some View {
         let state = store.state
