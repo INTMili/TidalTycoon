@@ -19,7 +19,7 @@ You need a Mac with **Xcode 16 or newer**.
 2. Pick an iPhone simulator in the toolbar and press **Run** (⌘R).
 3. To run on your own phone: select the **TidalTycoon** target, open **Signing & Capabilities**, choose your Team, and change the bundle identifier from `com.example.TidalTycoon` to something of your own, such as `com.yourname.tidaltycoon`. Then plug in the phone and run.
 
-> The Swift code was written without a Mac to compile it on, so the first build may turn up a few small compile errors. They should be quick to fix; paste them back to Claude if you hit any. The game rules (`TycoonCore`) are covered by unit tests, and the web demo runs the same rules and has been played through end to end.
+> **What's been verified:** the game rules package (`TycoonCore`) compiles cleanly in Swift 6 mode and passes all 18 unit tests, and the web demo has been played through end to end. The SwiftUI screens were written without a Mac, so they haven't been compiled yet. The first build may turn up a few small errors; paste them back to Claude if you hit any.
 
 ## How the game plays
 
