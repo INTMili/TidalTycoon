@@ -41,6 +41,7 @@ public enum Format {
 
     /// "+12%" style label for a fraction like 0.12.
     public static func percent(_ fraction: Double) -> String {
-        "+" + number(fraction * 100) + "%"
+        // Round off floating-point noise first, so 0.58 shows as 58% and not 57%.
+        "+" + number((fraction * 1e8).rounded() / 1e6) + "%"
     }
 }

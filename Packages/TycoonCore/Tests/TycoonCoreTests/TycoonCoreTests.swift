@@ -271,6 +271,14 @@ final class FormatTests: XCTestCase {
         XCTAssertEqual(Format.number(1e36), "1.00aa")
         XCTAssertEqual(Format.number(1e39), "1.00ab")
         XCTAssertEqual(Format.number(-5), "0")
+    }
+
+    func testPercent() {
+        XCTAssertEqual(Format.percent(0.05), "+5%")
+        XCTAssertEqual(Format.percent(0.07), "+7%")      // 0.07 * 100 = 7.000000000000001
+        XCTAssertEqual(Format.percent(29 * 0.02), "+58%") // 57.99999999999999 before rounding
+        XCTAssertEqual(Format.percent(0.025), "+2.5%")
+        XCTAssertEqual(Format.percent(30), "+3.00K%")
         XCTAssertEqual(Format.number(.infinity), "∞")
     }
 

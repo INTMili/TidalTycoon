@@ -301,6 +301,8 @@ const claimable = ()=>Math.max(0,stonesFor(S.life)-S.stones);
 
 // ---------- Formatting ----------
 const SUF=['','K','M','B','T','Qa','Qi','Sx','Sp','Oc','No','Dc'];
+// A percentage from a fraction; rounding first keeps 0.58*100 from showing as 57.
+const pct = f => '+'+fmt(Math.round(f*1e8)/1e6)+'%';
 function fmt(n){
   if(!isFinite(n)) return '∞';
   if(n<1000) return n<10&&n%1 ? n.toFixed(1) : String(Math.floor(n));
@@ -352,13 +354,13 @@ function unlock(){
   const got=ACH.filter(a=>!S.ach.includes(a.id)&&a.met(S));
   if(!got.length) return;
   S.ach.push(...got.map(a=>a.id));
-  toast(`Achievement: ${got[0].name}${got.length>1?` and ${got.length-1} more`:''} (+${fmt(got.length*ACH_BONUS*100)}% profit)`);
+  toast(`Achievement: ${got[0].name}${got.length>1?` and ${got.length-1} more`:''} (${pct(got.length*ACH_BONUS)} profit)`);
   drawTrophy();
 }
 function drawTrophy(){ setT($('trophyN'), S.ach.length+'/'+ACH.length); }
 function showAch(){
-  openModal(`<h3 id="mTitle">Achievements</h3><p class="desc">${S.ach.length} of ${ACH.length} unlocked, +${fmt(S.ach.length*ACH_BONUS*100)}% profit kept through every tide.</p>
-  <div class="achs">${ACH.map(a=>{const on=S.ach.includes(a.id);return `<div class="ach ${on?'on':''}"><svg aria-hidden="true"><use href="#s-trophy"/></svg><div><b>${a.name}</b><p class="desc">${a.detail}</p></div>${on?`<span>+${fmt(ACH_BONUS*100)}%</span>`:''}</div>`}).join('')}</div>
+  openModal(`<h3 id="mTitle">Achievements</h3><p class="desc">${S.ach.length} of ${ACH.length} unlocked, ${pct(S.ach.length*ACH_BONUS)} profit kept through every tide.</p>
+  <div class="achs">${ACH.map(a=>{const on=S.ach.includes(a.id);return `<div class="ach ${on?'on':''}"><svg aria-hidden="true"><use href="#s-trophy"/></svg><div><b>${a.name}</b><p class="desc">${a.detail}</p></div>${on?`<span>${pct(ACH_BONUS)}</span>`:''}</div>`}).join('')}</div>
   <button class="big" data-act="close" style="width:100%">Done</button>`);
 }
 function surgeClock(sec){S.surge=Math.max(0,S.surge-sec); S.cool=Math.max(0,S.cool-sec);}
@@ -423,7 +425,7 @@ function upgrade(id){
 }
 function tide(){
   const c=claimable(); if(c<=0) return;
-  openModal(`<svg width="80" height="80" aria-hidden="true"><use href="#s-moon"/></svg><h3 id="mTitle">Ride the high tide?</h3><p class="desc">You'll start over with ${fmt(S.stones+c)} moonstones, for +${fmt((S.stones+c)*STONE_BONUS*100)}% profit on everything.</p><div class="row"><button class="alt" data-act="close">Not yet</button><button class="big" data-act="tideGo">Ride it</button></div>`);
+  openModal(`<svg width="80" height="80" aria-hidden="true"><use href="#s-moon"/></svg><h3 id="mTitle">Ride the high tide?</h3><p class="desc">You'll start over with ${fmt(S.stones+c)} moonstones, for ${pct((S.stones+c)*STONE_BONUS)} profit on everything.</p><div class="row"><button class="alt" data-act="close">Not yet</button><button class="big" data-act="tideGo">Ride it</button></div>`);
 }
 function tideGo(){
   const c=claimable();
@@ -516,9 +518,9 @@ function drawUpg(){
 function drawTide(){
   const c=claimable();
   setT($('stones'),fmt(S.stones));
-  setT($('stoneBonus'),`+${fmt(S.stones*STONE_BONUS*100)}% profit now. Each one adds 2%.`);
+  setT($('stoneBonus'),`${pct(S.stones*STONE_BONUS)} profit now. Each one adds 2%.`);
   setT($('claim'),'+'+fmt(c));
-  setT($('after'),'+'+fmt((S.stones+c)*STONE_BONUS*100)+'%');
+  setT($('after'),pct((S.stones+c)*STONE_BONUS));
   setT($('runE'),fmt(S.run));
   setT($('lifeE'),fmt(S.life));
   setT($('nextStone'),fmt(((stonesFor(S.life)+1)**2)*STONE_UNIT));
@@ -559,7 +561,7 @@ function frame(now){
   if(S.tab==='biz'){ if(shown!==visibleCount()){shown=visibleCount(); buildBiz();} drawBiz(); }
   slow+=dt; saveT+=dt;
   if(slow>0.25){slow=0; unlock(); refreshLists(); badges(); drawScene(); drawSurge(); if(S.tab==='tide')drawTide();
-    setT($('sRun'),fmt(S.run)); setT($('sBonus'),'+'+fmt(S.stones*STONE_BONUS*100)+'%');
+    setT($('sRun'),fmt(S.run)); setT($('sBonus'),pct(S.stones*STONE_BONUS));
     setT($('sLife'),fmt(S.life)); setT($('sMgr'),S.mgr.filter(Boolean).length+' of '+BIZ.length);}
   if(saveT>5){saveT=0; save();}
   requestAnimationFrame(frame);
