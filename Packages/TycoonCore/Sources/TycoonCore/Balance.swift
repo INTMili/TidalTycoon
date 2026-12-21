@@ -89,3 +89,31 @@ public enum Balance {
         return list.sorted { $0.cost < $1.cost }
     }()
 }
+
+/// A goal that adds a permanent profit bonus once reached. Kept through high tides.
+public struct AchievementSpec: Identifiable, Sendable {
+    public let id: String
+    public let name: String
+    public let detail: String
+    public let isMet: @Sendable (GameState) -> Bool
+}
+
+extension Balance {
+    /// Each unlocked achievement adds this fraction to every profit (0.05 = +5%).
+    public static let achievementBonus: Double = 0.05
+
+    public static let achievements: [AchievementSpec] = [
+        AchievementSpec(id: "shells-100", name: "Shell seller", detail: "Own 100 shell stalls") { $0.owned[0] >= 100 },
+        AchievementSpec(id: "first-manager", name: "Delegator", detail: "Hire your first manager") { $0.hasManager.contains(true) },
+        AchievementSpec(id: "earn-1m", name: "Pocket money", detail: "Earn 1M in one tide") { $0.earnedThisTide >= 1e6 },
+        AchievementSpec(id: "earn-1b", name: "Treasure chest", detail: "Earn 1B in one tide") { $0.earnedThisTide >= 1e9 },
+        AchievementSpec(id: "open-all", name: "Whole ocean", detail: "Open all 8 businesses") { $0.owned.allSatisfy { $0 > 0 } },
+        AchievementSpec(id: "full-crew", name: "Full crew", detail: "Hire every manager") { $0.hasManager.allSatisfy { $0 } },
+        AchievementSpec(id: "first-surge", name: "Wave rider", detail: "Start a tide surge") { $0.surgesStarted >= 1 },
+        AchievementSpec(id: "first-tide", name: "Moonstruck", detail: "Ride the high tide") { $0.tidesRidden >= 1 },
+        AchievementSpec(id: "earn-1t", name: "Sunken fortune", detail: "Earn 1T in one tide") { $0.earnedThisTide >= 1e12 },
+        AchievementSpec(id: "any-500", name: "Deep roots", detail: "Own 500 of one business") { $0.owned.contains { $0 >= 500 } },
+        AchievementSpec(id: "surges-10", name: "Tide chaser", detail: "Start 10 tide surges") { $0.surgesStarted >= 10 },
+        AchievementSpec(id: "stones-100", name: "Moon collector", detail: "Hold 100 moonstones") { $0.moonstones >= 100 },
+    ]
+}

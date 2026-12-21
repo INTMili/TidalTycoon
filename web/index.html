@@ -25,6 +25,15 @@ p{margin:0}
 .stage::before{content:"";position:absolute;inset:0 0 auto;height:65%;background:linear-gradient(#042431e0,#04243100);z-index:1;pointer-events:none}
 .hud{position:absolute;z-index:2;top:0;left:0;right:0;padding:max(16px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) 0 max(18px,env(safe-area-inset-left))}
 .brand{font:700 15px/1 Fredoka,system-ui,sans-serif;color:var(--aqua)}
+.brandrow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:-10px 0 -10px}
+.trophy{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 4px 0 10px;color:var(--gold);font:700 15px Fredoka,sans-serif}
+.trophy svg{width:20px;height:20px}
+.achs{display:grid;gap:8px;width:100%;max-height:52vh;overflow-y:auto;text-align:left}
+.ach{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px;border-radius:16px;background:var(--deep);color:#7fb2b6}
+.ach svg{width:40px;height:40px;padding:8px;border-radius:50%;background:#0a3a4a}
+.ach.on{color:var(--gold)}.ach.on svg{background:#3a3410}
+.ach b{color:var(--ink)}.ach:not(.on) b{color:var(--soft)}
+.ach span{font:700 15px Fredoka,sans-serif}
 .cash{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:clamp(36px,9vw,50px)}
 .cash svg{width:.75em;height:.75em;flex:none}
 .rate{color:var(--soft);font-weight:700}
@@ -138,6 +147,7 @@ details summary{cursor:pointer;color:var(--soft);font-weight:800;padding:14px 4p
   <symbol id="s-lab" viewBox="0 0 64 64"><ellipse cx="32" cy="58" rx="25" ry="3" fill="#00000033"/><path d="M46 29l8-17" stroke="#c7d3de" stroke-width="2.2"/><circle cx="54" cy="12" r="3.2" fill="#ff7a59"/><path d="M12 45a20 20 0 0 1 40 0z" fill="#7fe0e8"/><path d="M32 25a20 20 0 0 1 20 20H41a13 18 0 0 0-9-20z" fill="#4dbac7"/><path d="M28 44h8l-2-6v-4h-4v4z" fill="#ff7a59"/><path d="M12 45a20 20 0 0 1 40 0M32 25v20M21 30l5 15M43 30l-5 15" stroke="#d6e1ea" stroke-width="1.8" fill="none"/><rect x="7" y="44" width="50" height="10" rx="3" fill="#61717f"/><path d="M7 50h50v1a3 3 0 0 1-3 3H10a3 3 0 0 1-3-3z" fill="#4a5864"/><path d="M17 39a16 16 0 0 1 9-10" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/></symbol>
   <symbol id="s-glow" viewBox="0 0 64 64"><ellipse cx="32" cy="59" rx="15" ry="2.5" fill="#00000033"/><circle cx="32" cy="24" r="21" fill="#7ff5e0" opacity=".2"/><path d="M20 30q-3 8 0 14t0 12M28 31q3 8 0 14t0 10M36 31q-3 8 0 14t0 10M44 30q3 8 0 14t0 12" stroke="#a6fbec" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M14 28C14 15 22 8 32 8s18 7 18 20c-6 3-30 3-36 0z" fill="#a6fbec"/><path d="M32 8c10 0 18 7 18 20-4 2-10 2.5-14 2.5 4-8 2-18-4-22.5z" fill="#5fdcc8"/><path d="M19 22c1-6 6-10 11-11" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round"/><circle cx="38" cy="18" r="2" fill="#fff" opacity=".75"/></symbol>
   <symbol id="s-city" viewBox="0 0 64 64"><ellipse cx="32" cy="59" rx="27" ry="3" fill="#00000033"/><rect x="10" y="25" width="10" height="27" fill="#ece4d3"/><path d="M10 25l5-10 5 10z" fill="#ff7a59"/><rect x="44" y="31" width="10" height="21" fill="#d6cab2"/><circle cx="49" cy="31" r="5" fill="#5fd4c4"/><path d="M32 25V16" stroke="#ece4d3" stroke-width="2"/><circle cx="32" cy="15" r="2.4" fill="#ffc83d"/><path d="M20 52V37a12 12 0 0 1 24 0v15z" fill="#f6f0e2"/><path d="M32 25a12 12 0 0 1 12 12v15h-8V37a8 12 0 0 0-4-12z" fill="#d6cab2"/><path d="M28 52v-8a4 4 0 0 1 8 0v8z" fill="#1f5d78"/><rect x="13" y="31" width="4" height="5" rx="2" fill="#1f5d78"/><rect x="6" y="51" width="52" height="5" rx="2" fill="#c9a77a"/><path d="M4 53a28 28 0 0 1 56 0" stroke="#bff6ff" stroke-width="2" fill="#bff6ff" fill-opacity=".1"/></symbol>
+  <symbol id="s-trophy" viewBox="0 0 64 64"><path d="M18 10h28v14a14 14 0 0 1-28 0z" fill="currentColor"/><path d="M18 14H8v4a10 10 0 0 0 10 10M46 14h10v4a10 10 0 0 1-10 10" fill="none" stroke="currentColor" stroke-width="4"/><path d="M28 37h8v9h-8z" fill="currentColor"/><rect x="19" y="46" width="26" height="8" rx="3" fill="currentColor"/></symbol>
   <symbol id="s-moon" viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="#cfe9ff" opacity=".18"/><path d="M40 10a22 22 0 1 0 14 34A18 18 0 0 1 40 10z" fill="#e8f4ff"/><path d="M54 44A22 22 0 0 1 14 40a18 18 0 0 0 40 4z" fill="#b8d4ee"/><circle cx="26" cy="26" r="3" fill="#c9def2"/><circle cx="22" cy="38" r="2" fill="#c9def2"/></symbol>
 </svg>
 
@@ -172,7 +182,7 @@ details summary{cursor:pointer;color:var(--soft);font-weight:800;padding:14px 4p
         </g>
       </svg>
       <div class="hud">
-        <p class="brand">Tidal Tycoon</p>
+        <div class="brandrow"><p class="brand">Tidal Tycoon</p><button class="trophy" data-act="ach" aria-label="Achievements"><svg aria-hidden="true"><use href="#s-trophy"/></svg><span id="trophyN">0/12</span></button></div>
         <p class="cash num"><svg aria-hidden="true"><use href="#s-coin"/></svg><span id="cash">0</span></p>
         <div class="raterow"><p class="rate"><b id="rate">0</b> per second</p><button class="surge" id="surge" data-act="surge"><b id="surgeT">Tide surge</b><span id="surgeD">×2 for 10 min</span></button></div>
       </div>
@@ -257,6 +267,21 @@ const UPG = [];
 UPG.sort((a,b)=>a.cost-b.cost);
 const STONE_UNIT = 1e9, STONE_BONUS = 0.02, OFFLINE_CAP = 8*3600, KEY = 'tidal-tycoon-v1';
 const SURGE_MULT = 2, SURGE_TIME = 10*60, SURGE_COOL = 4*3600;
+const ACH_BONUS = 0.05;
+const ACH = [
+  {id:'shells-100',   name:'Shell seller',   detail:'Own 100 shell stalls',   met:s=>s.owned[0]>=100},
+  {id:'first-manager',name:'Delegator',      detail:'Hire your first manager',met:s=>s.mgr.some(Boolean)},
+  {id:'earn-1m',      name:'Pocket money',   detail:'Earn 1M in one tide',    met:s=>s.run>=1e6},
+  {id:'earn-1b',      name:'Treasure chest', detail:'Earn 1B in one tide',    met:s=>s.run>=1e9},
+  {id:'open-all',     name:'Whole ocean',    detail:'Open all 8 businesses',  met:s=>s.owned.every(n=>n>0)},
+  {id:'full-crew',    name:'Full crew',      detail:'Hire every manager',     met:s=>s.mgr.every(Boolean)},
+  {id:'first-surge',  name:'Wave rider',     detail:'Start a tide surge',     met:s=>s.surges>=1},
+  {id:'first-tide',   name:'Moonstruck',     detail:'Ride the high tide',     met:s=>s.tides>=1},
+  {id:'earn-1t',      name:'Sunken fortune', detail:'Earn 1T in one tide',    met:s=>s.run>=1e12},
+  {id:'any-500',      name:'Deep roots',     detail:'Own 500 of one business',met:s=>s.owned.some(n=>n>=500)},
+  {id:'surges-10',    name:'Tide chaser',    detail:'Start 10 tide surges',   met:s=>s.surges>=10},
+  {id:'stones-100',   name:'Moon collector', detail:'Hold 100 moonstones',    met:s=>s.stones>=100},
+];
 
 // ---------- Economy ----------
 const costOf = (i,n,k)=>{const b=BIZ[i]; return b.cost*b.g**n*(b.g**k-1)/(b.g-1);};
@@ -267,7 +292,8 @@ const stonesFor = e=>Math.floor(Math.sqrt(e/STONE_UNIT));
 const stoneMult = ()=>1+STONE_BONUS*S.stones;
 let S, have = new Set();
 const surgeMult = ()=>S.surge>0?SURGE_MULT:1;
-function mult(i){let m=msMult(S.owned[i])*stoneMult()*surgeMult(); for(const u of UPG) if((u.biz===i||u.biz===-1)&&have.has(u.id)) m*=u.mult; return m;}
+const achMult = ()=>1+ACH_BONUS*(S.ach?S.ach.length:0);
+function mult(i){let m=msMult(S.owned[i])*stoneMult()*achMult()*surgeMult(); for(const u of UPG) if((u.biz===i||u.biz===-1)&&have.has(u.id)) m*=u.mult; return m;}
 const cycleRev = i=>BIZ[i].rev*S.owned[i]*mult(i);
 const rate = i=>cycleRev(i)/BIZ[i].t;
 const idleRate = ()=>BIZ.reduce((a,_,i)=>a+(S.mgr[i]&&S.owned[i]?rate(i):0),0);
@@ -291,13 +317,14 @@ function fmtT(s){
 }
 
 // ---------- State ----------
-const fresh = ()=>({v:1,cash:0,run:0,life:0,stones:0,owned:[1,0,0,0,0,0,0,0],mgr:BIZ.map(()=>false),upg:[],prog:BIZ.map(()=>0),on:BIZ.map(()=>false),surge:0,cool:0,mode:'1',tab:'biz',saved:Date.now()});
+const fresh = ()=>({v:1,cash:0,run:0,life:0,stones:0,owned:[1,0,0,0,0,0,0,0],mgr:BIZ.map(()=>false),upg:[],prog:BIZ.map(()=>0),on:BIZ.map(()=>false),surge:0,cool:0,ach:[],surges:0,tides:0,mode:'1',tab:'biz',saved:Date.now()});
 function sane(d){
   const f=fresh();
   if(!d||d.v!==1) return f;
   for(const k of Object.keys(f)) if(d[k]!==undefined && typeof d[k]===typeof f[k]) f[k]=d[k];
   for(const k of ['owned','mgr','prog','on']) f[k]=BIZ.map((_,i)=>d[k]?.[i]??fresh()[k][i]);
   f.upg=(Array.isArray(d.upg)?d.upg:[]).filter(id=>UPG.some(u=>u.id===id));
+  f.ach=(Array.isArray(d.ach)?d.ach:[]).filter(id=>ACH.some(a=>a.id===id));
   return f;
 }
 function load(){try{return JSON.parse(localStorage.getItem(KEY))}catch{return null}}
@@ -321,10 +348,23 @@ function pop(i,amount){
   const e=document.createElement('span'); e.className='pop'; e.textContent='+'+fmt(amount);
   t.append(e); setTimeout(()=>e.remove(),900);
 }
+function unlock(){
+  const got=ACH.filter(a=>!S.ach.includes(a.id)&&a.met(S));
+  if(!got.length) return;
+  S.ach.push(...got.map(a=>a.id));
+  toast(`Achievement: ${got[0].name}${got.length>1?` and ${got.length-1} more`:''} (+${fmt(got.length*ACH_BONUS*100)}% profit)`);
+  drawTrophy();
+}
+function drawTrophy(){ setT($('trophyN'), S.ach.length+'/'+ACH.length); }
+function showAch(){
+  openModal(`<h3 id="mTitle">Achievements</h3><p class="desc">${S.ach.length} of ${ACH.length} unlocked, +${fmt(S.ach.length*ACH_BONUS*100)}% profit kept through every tide.</p>
+  <div class="achs">${ACH.map(a=>{const on=S.ach.includes(a.id);return `<div class="ach ${on?'on':''}"><svg aria-hidden="true"><use href="#s-trophy"/></svg><div><b>${a.name}</b><p class="desc">${a.detail}</p></div>${on?`<span>+${fmt(ACH_BONUS*100)}%</span>`:''}</div>`}).join('')}</div>
+  <button class="big" data-act="close" style="width:100%">Done</button>`);
+}
 function surgeClock(sec){S.surge=Math.max(0,S.surge-sec); S.cool=Math.max(0,S.cool-sec);}
 function startSurge(){
   if(S.surge>0||S.cool>0) return;
-  S.surge=SURGE_TIME; S.cool=SURGE_COOL;
+  S.surge=SURGE_TIME; S.cool=SURGE_COOL; S.surges++;
   toast(`Tide surge! Every profit ×${SURGE_MULT} for ${SURGE_TIME/60} minutes`);
 }
 function away(sec, show){
@@ -387,7 +427,7 @@ function tide(){
 }
 function tideGo(){
   const c=claimable();
-  const keep={stones:S.stones+c,life:S.life,mode:S.mode,surge:S.surge,cool:S.cool};
+  const keep={stones:S.stones+c,life:S.life,mode:S.mode,surge:S.surge,cool:S.cool,ach:S.ach,surges:S.surges,tides:S.tides+1};
   S=Object.assign(fresh(),keep); have=new Set();
   closeModal(); buildBiz(); refreshLists(); save();
   toast(`The tide brought ${fmt(c)} moonstones`);
@@ -518,7 +558,7 @@ function frame(now){
   setT($('rate'),fmt(idleRate()));
   if(S.tab==='biz'){ if(shown!==visibleCount()){shown=visibleCount(); buildBiz();} drawBiz(); }
   slow+=dt; saveT+=dt;
-  if(slow>0.25){slow=0; refreshLists(); badges(); drawScene(); drawSurge(); if(S.tab==='tide')drawTide();
+  if(slow>0.25){slow=0; unlock(); refreshLists(); badges(); drawScene(); drawSurge(); if(S.tab==='tide')drawTide();
     setT($('sRun'),fmt(S.run)); setT($('sBonus'),'+'+fmt(S.stones*STONE_BONUS*100)+'%');
     setT($('sLife'),fmt(S.life)); setT($('sMgr'),S.mgr.filter(Boolean).length+' of '+BIZ.length);}
   if(saveT>5){saveT=0; save();}
@@ -531,7 +571,7 @@ document.addEventListener('click',e=>{
   if(t.dataset.tab) return setTab(t.dataset.tab);
   if(t.dataset.mode){S.mode=t.dataset.mode; for(const b of document.querySelectorAll('[data-mode]')) b.setAttribute('aria-pressed',String(b.dataset.mode===S.mode)); return;}
   const i=+t.dataset.i;
-  ({surge:startSurge,tap:()=>tap(i),buy:()=>buy(i),hire:()=>hire(i),upg:()=>upgrade(t.dataset.id),tide,tideGo,wipe,wipeGo,close:closeModal})[t.dataset.act]?.();
+  ({ach:showAch,surge:startSurge,tap:()=>tap(i),buy:()=>buy(i),hire:()=>hire(i),upg:()=>upgrade(t.dataset.id),tide,tideGo,wipe,wipeGo,close:closeModal})[t.dataset.act]?.();
 });
 $('modal').addEventListener('click',e=>{if(e.target===$('modal'))closeModal();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
@@ -546,7 +586,7 @@ function start(d){
   const gone=(Date.now()-S.saved)/1000;
   if(gone>5) away(gone,true);
   setTab(S.tab);
-  shown=visibleCount(); buildBiz(); drawScene(); badges(); drawSurge();
+  shown=visibleCount(); buildBiz(); drawScene(); badges(); drawSurge(); drawTrophy();
   window.claude?.hot?.snapshot?.(()=>({...S,saved:Date.now()}));
   last=performance.now(); requestAnimationFrame(frame);
 }

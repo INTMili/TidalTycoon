@@ -72,6 +72,7 @@ struct RootView: View {
 struct SceneHeader: View {
     @EnvironmentObject private var store: GameStore
     @State private var showSettings = false
+    @State private var showAchievements = false
 
     var body: some View {
         let state = store.state
@@ -81,6 +82,20 @@ struct SceneHeader: View {
                     .font(.system(size: 15, weight: .bold, design: .rounded))
                     .foregroundStyle(Theme.aqua)
                 Spacer()
+                Button {
+                    showAchievements = true
+                } label: {
+                    HStack(spacing: 4) {
+                        Image(systemName: "trophy.fill")
+                        Text("\(state.achievements.count)/\(Balance.achievements.count)")
+                            .monospacedDigit()
+                    }
+                    .font(.system(size: 14, weight: .heavy, design: .rounded))
+                    .foregroundStyle(Theme.gold)
+                    .frame(minWidth: 44, minHeight: 32)
+                    .contentShape(Rectangle())
+                }
+                .accessibilityLabel("Achievements, \(state.achievements.count) of \(Balance.achievements.count)")
                 Button {
                     showSettings = true
                 } label: {
@@ -116,6 +131,22 @@ struct SceneHeader: View {
         .padding(.top, 8)
         .frame(maxWidth: .infinity, alignment: .leading)
         .frame(height: 230)
+        .sheet(isPresented: $showAchievements) {
+            AchievementsSheet()
+                .environmentObject(store)
+                .preferredColorScheme(.dark)
+        }
+        .task {
+            #if DEBUG
+            // Screenshot hook: -openSheet achievements | settings
+            try? await Task.sleep(nanoseconds: 600_000_000)
+            switch UserDefaults.standard.string(forKey: "openSheet") {
+            case "achievements": showAchievements = true
+            case "settings": showSettings = true
+            default: break
+            }
+            #endif
+        }
         .sheet(isPresented: $showSettings) {
             SettingsSheet()
                 .environmentObject(store)

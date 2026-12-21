@@ -19,7 +19,7 @@ You need a Mac with **Xcode 16 or newer**.
 2. Pick an iPhone simulator in the toolbar and press **Run** (⌘R).
 3. To run on your own phone: select the **TidalTycoon** target, open **Signing & Capabilities**, choose your Team, and change the bundle identifier from `com.example.TidalTycoon` to something of your own, such as `com.yourname.tidaltycoon`. Then plug in the phone and run.
 
-> **What's been verified:** the game rules package (`TycoonCore`) compiles cleanly in Swift 6 mode and passes all 18 unit tests, and the web demo has been played through end to end. The SwiftUI screens were written without a Mac, so they haven't been compiled yet. The first build may turn up a few small errors; paste them back to Claude if you hit any.
+> **What's been verified:** every push is built on a GitHub Mac (Xcode 26) by the CI workflow. It runs the 27 unit tests of the game rules, builds the app for the iPhone simulator, and takes screenshots of every screen. The web demo has been played through end to end in a headless browser. Nothing has been run on a physical iPhone yet, so sound, vibration and notifications are worth a check on your own phone.
 
 ## How the game plays
 
@@ -32,6 +32,8 @@ You need a Mac with **Xcode 16 or newer**.
 | **Upgrades** | 28 one-time ×3 boosts: three per business, plus four "tides" that boost everything. |
 | **High tide (prestige)** | Reset cash, businesses, managers and upgrades for moonstones. Each moonstone is +2% to all profit. You can claim `floor(sqrt(all-time earnings / 1e9))` moonstones in total. |
 | **Tide surge** | A free ×2 profit boost for 10 minutes. It recharges 4 hours after you start it, even while the app is closed. |
+| **Achievements** | 12 goals, such as owning 100 shell stalls or riding your first high tide. Each one is +5% to all profit for good: achievements survive the high tide. Tap the trophy in the header to see them. |
+| **Reminders** | Optional notifications when the surge has recharged, and when your managers have filled 8 hours of earnings. The app asks for permission the first time you start a surge, and you can turn reminders off in Settings. |
 | **Buy amounts** | ×1, ×10, ×100, Next milestone, Max. |
 | **Feel** | Sound effects (they follow the silent switch and never stop your music), vibration, and floating "+coins" when a business pays out. Both can be turned off in Settings (gear icon). |
 
@@ -48,11 +50,12 @@ TidalTycoon/                  The app target
   Store/SaveFile.swift        JSON save in Application Support
   Store/SoundPlayer.swift     Sound effects
   Sounds/                     The effects, as small WAV files
-  Views/                      SwiftUI screens: scene header, Build, Managers, Upgrades, High tide, Settings
+  Store/Reminders.swift       Local notifications: surge ready, vaults full
+  Views/                      SwiftUI screens: scene header, Build, Managers, Upgrades, High tide, Achievements, Settings
   Assets.xcassets/            App icon, sprites, scene backdrop, colors
 Packages/TycoonCore/          Game rules as a Swift package, with no UI code
   Sources/TycoonCore/
-    Balance.swift             ← every tuning number lives here
+    Balance.swift             ← every tuning number and achievement lives here
     GameState.swift           What gets saved (old saves keep loading as you add content)
     Economy.swift             Costs, income, ticking, offline progress, prestige
     Format.swift              1.23K / 4.56M / … / aa, ab number formatting
@@ -69,21 +72,21 @@ tools/ci-screenshots.sh       Builds, tests and screenshots the app in a simulat
 
 **Run the tests.** In Terminal: `cd Packages/TycoonCore && swift test`. In Xcode, choose the `TycoonCore` scheme and press ⌘U.
 
-**Change the balance.** Edit `Balance.swift`, and make the same change at the top of the script in `web/index.html`. Then check the pacing with `node tools/sim.js`, which reads the numbers from the web demo.
+**Change the balance.** Edit `Balance.swift`, and make the same change at the top of the script in `web/index.html` (achievements are the `ACH` list there). Then check the pacing with `node tools/sim.js`, which reads the numbers from the web demo.
 
 **Add a business.** Add a `BusinessSpec` to `Balance.businesses`. Draw a 64×64 `<symbol id="s-yourid">` in `web/index.html`, then run `node tools/render-assets.js && python3 tools/flatten-icon.py` (needs Node with Playwright, and Python with Pillow). Finally, give it a spot in `UnderseaScene.placements`. Existing saves pick up the new business automatically.
 
 **Check a change without a Mac.** Every push runs the CI workflow on a GitHub macOS machine. It runs the tests, builds the app, and saves screenshots of every screen; you can download them from the run's page under **Actions**.
 
-**Take screenshots yourself.** Debug builds accept `-startTab managers` (or `upgrades`, `tide`) as a launch argument. `tools/ci-screenshots.sh` shows how to seed a save and capture each screen, which is also a head start on App Store screenshots.
+**Take screenshots yourself.** Debug builds accept `-startTab managers` (or `upgrades`, `tide`) and `-openSheet achievements` (or `settings`) as launch arguments. Set them in Xcode under **Product ▸ Scheme ▸ Edit Scheme ▸ Run ▸ Arguments**. `tools/ci-screenshots.sh` shows how to seed a save and capture each screen, which is also a head start on App Store screenshots.
 
 **Play the web demo.** Open `web/index.html` in any browser. Progress saves in the browser.
 
 ## Ideas for what's next
 
-- **Sound and juice:** coin sounds, particle bursts on milestones, a satisfying cash counter.
-- **More content:** a second ocean after a few high tides, events, achievements.
-- **Retention:** daily rewards, achievements, surge reminders by notification.
+- **Juice:** particle bursts on milestones, a short animation when an achievement unlocks.
+- **More content:** a second ocean after a few high tides, timed events, more achievements.
+- **Retention:** a daily reward, Game Center achievements that mirror the in-game ones.
 - **Money, if you want it:** a rewarded ad to skip the surge cooldown or double offline earnings (Google AdMob), or a one-time "double profit forever" in-app purchase (StoreKit 2).
 - **Platform:** iCloud save sync, Game Center leaderboards, and iPad layout (the app is iPhone-only for now).
 - **Shipping:** set your Team and bundle ID, add screenshots in App Store Connect, archive (Product ▸ Archive), and upload through TestFlight.

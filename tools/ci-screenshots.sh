@@ -63,6 +63,7 @@ json.dump({
     "owned": [150, 60, 52, 40, 26, 3, 0, 0],
     "hasManager": [True, True, True, True, False, False, False, False],
     "running": [False] * 8, "progress": [0] * 8, "upgrades": ["kelp1", "shell1"],
+    "achievements": ["shells-100", "first-manager", "earn-1m"],
     "lastSaved": time.time() - 978307200 - ago,  # seconds since 2001-01-01, Foundation's default
 }, open(path, "w"))
 PY
@@ -74,3 +75,5 @@ write_save 0;    shot 03-managers -startTab managers
 write_save 0;    shot 04-upgrades -startTab upgrades
 write_save 0;    shot 05-high-tide -startTab tide
 write_save 7200; shot 06-welcome-back
+write_save 0;    shot 07-achievements -openSheet achievements
+write_save 0;    shot 08-settings -openSheet settings

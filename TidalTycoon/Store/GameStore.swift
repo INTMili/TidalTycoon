@@ -116,6 +116,7 @@ final class GameStore: ObservableObject {
                 payoutPops[payout.business] = PayoutPop(amount: payout.amount)
             }
         }
+        celebrate(state.unlockAchievements())
         sinceSave += elapsed
         if sinceSave >= Self.autosaveInterval {
             sinceSave = 0
@@ -189,6 +190,14 @@ final class GameStore: ObservableObject {
         sounds.play(.tide)
         save()
         show("The tide brought \(Format.number(gained)) moonstones")
+    }
+
+    private func celebrate(_ achievements: [AchievementSpec]) {
+        guard let first = achievements.first else { return }
+        celebrationCount += 1
+        sounds.play(.milestone)
+        let bonus = Format.percent(Balance.achievementBonus * Double(achievements.count))
+        show("Achievement: \(first.name)" + (achievements.count > 1 ? " and \(achievements.count - 1) more" : "") + " (\(bonus) profit)")
     }
 
     func eraseEverything() {

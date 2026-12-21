@@ -20,6 +20,10 @@ public struct GameState: Codable, Equatable, Sendable {
     public var surgeRemaining: Double
     /// Seconds until the next tide surge can start.
     public var surgeCooldownRemaining: Double
+    /// Unlocked achievement ids, and the counters some achievements need. Kept through high tides.
+    public var achievements: Set<String>
+    public var surgesStarted: Int
+    public var tidesRidden: Int
     public var lastSaved: Date
 
     /// A new game: one shell stall and no cash.
@@ -37,6 +41,9 @@ public struct GameState: Codable, Equatable, Sendable {
         upgrades = []
         surgeRemaining = 0
         surgeCooldownRemaining = 0
+        achievements = []
+        surgesStarted = 0
+        tidesRidden = 0
         lastSaved = now
     }
 
@@ -47,6 +54,7 @@ public struct GameState: Codable, Equatable, Sendable {
         case version, cash, earnedThisTide, earnedAllTime, moonstones
         case owned, hasManager, running, progress, upgrades, lastSaved
         case surgeRemaining, surgeCooldownRemaining
+        case achievements, surgesStarted, tidesRidden
     }
 
     public init(from decoder: Decoder) throws {
@@ -64,6 +72,10 @@ public struct GameState: Codable, Equatable, Sendable {
         upgrades = (try c.decodeIfPresent(Set<String>.self, forKey: .upgrades) ?? []).intersection(knownUpgrades)
         surgeRemaining = try c.decodeIfPresent(Double.self, forKey: .surgeRemaining) ?? 0
         surgeCooldownRemaining = try c.decodeIfPresent(Double.self, forKey: .surgeCooldownRemaining) ?? 0
+        let knownAchievements = Set(Balance.achievements.map(\.id))
+        achievements = (try c.decodeIfPresent(Set<String>.self, forKey: .achievements) ?? []).intersection(knownAchievements)
+        surgesStarted = try c.decodeIfPresent(Int.self, forKey: .surgesStarted) ?? 0
+        tidesRidden = try c.decodeIfPresent(Int.self, forKey: .tidesRidden) ?? 0
         lastSaved = try c.decodeIfPresent(Date.self, forKey: .lastSaved) ?? Date()
     }
 
@@ -81,6 +93,9 @@ public struct GameState: Codable, Equatable, Sendable {
         try c.encode(upgrades.sorted(), forKey: .upgrades)
         try c.encode(surgeRemaining, forKey: .surgeRemaining)
         try c.encode(surgeCooldownRemaining, forKey: .surgeCooldownRemaining)
+        try c.encode(achievements.sorted(), forKey: .achievements)
+        try c.encode(surgesStarted, forKey: .surgesStarted)
+        try c.encode(tidesRidden, forKey: .tidesRidden)
         try c.encode(lastSaved, forKey: .lastSaved)
     }
 

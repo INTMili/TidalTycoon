@@ -67,10 +67,12 @@ extension GameState {
     public var isSurging: Bool { surgeRemaining > 0 }
     public var canStartSurge: Bool { surgeRemaining <= 0 && surgeCooldownRemaining <= 0 }
     public var surgeMultiplier: Double { isSurging ? Balance.surgeMultiplier : 1 }
+    public var achievementMultiplier: Double { 1 + Balance.achievementBonus * Double(achievements.count) }
 
-    /// Every profit multiplier for one business: milestones × moonstones × upgrades × surge.
+    /// Every profit multiplier for one business: milestones × moonstones × achievements × upgrades × surge.
     public func multiplier(_ index: Int) -> Double {
-        var m = Economy.milestoneMultiplier(owned: owned[index]) * moonstoneMultiplier * surgeMultiplier
+        var m = Economy.milestoneMultiplier(owned: owned[index]) * moonstoneMultiplier
+            * achievementMultiplier * surgeMultiplier
         for upgrade in Balance.upgrades where upgrades.contains(upgrade.id) {
             if upgrade.businessIndex == nil || upgrade.businessIndex == index { m *= upgrade.multiplier }
         }
@@ -186,12 +188,22 @@ extension GameState {
         return true
     }
 
+    /// Unlocks every achievement whose goal is now met. Returns the new ones, for the UI to celebrate.
+    @discardableResult
+    public mutating func unlockAchievements() -> [AchievementSpec] {
+        let snapshot = self
+        let new = Balance.achievements.filter { !achievements.contains($0.id) && $0.isMet(snapshot) }
+        for achievement in new { achievements.insert(achievement.id) }
+        return new
+    }
+
     /// Starts a tide surge if one is ready.
     @discardableResult
     public mutating func startSurge() -> Bool {
         guard canStartSurge else { return false }
         surgeRemaining = Balance.surgeDuration
         surgeCooldownRemaining = Balance.surgeCooldown
+        surgesStarted += 1
         return true
     }
 
@@ -263,6 +275,9 @@ extension GameState {
         fresh.earnedAllTime = earnedAllTime
         fresh.surgeRemaining = surgeRemaining
         fresh.surgeCooldownRemaining = surgeCooldownRemaining
+        fresh.achievements = achievements
+        fresh.surgesStarted = surgesStarted
+        fresh.tidesRidden = tidesRidden + 1
         self = fresh
         return gained
     }

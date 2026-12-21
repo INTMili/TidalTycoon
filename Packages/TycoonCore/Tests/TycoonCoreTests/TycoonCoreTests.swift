@@ -217,6 +217,47 @@ final class SurgeTests: XCTestCase {
     }
 }
 
+final class AchievementTests: XCTestCase {
+    func testNewGameHasNone() {
+        var s = GameState()
+        XCTAssertEqual(s.unlockAchievements().map(\.id), [])
+        XCTAssertEqual(s.achievementMultiplier, 1)
+    }
+
+    func testUnlockingAddsAPermanentBonus() {
+        var s = GameState()
+        let before = s.revenuePerCycle(0)
+        s.owned[0] = 100
+        let afterMilestones = s.revenuePerCycle(0)
+        XCTAssertEqual(s.unlockAchievements().map(\.id), ["shells-100"])
+        XCTAssertEqual(s.unlockAchievements().map(\.id), [], "only once")
+        XCTAssertEqual(s.revenuePerCycle(0), afterMilestones * (1 + Balance.achievementBonus), accuracy: 1e-9)
+        XCTAssertGreaterThan(afterMilestones, before)
+    }
+
+    func testCountersAndHighTide() {
+        var s = GameState()
+        s.startSurge()
+        s.earn(1e12)
+        let ids = Set(s.unlockAchievements().map(\.id))
+        XCTAssertEqual(ids, ["first-surge", "earn-1m", "earn-1b", "earn-1t"])
+        s.rideHighTide()
+        XCTAssertEqual(s.tidesRidden, 1)
+        XCTAssertEqual(s.unlockAchievements().map(\.id), ["first-tide"])
+        XCTAssertEqual(s.achievements.count, 5, "achievements survive the tide")
+        XCTAssertEqual(s.surgesStarted, 1)
+    }
+
+    func testIdsAreUniqueAndSavesRoundTrip() throws {
+        XCTAssertEqual(Set(Balance.achievements.map(\.id)).count, Balance.achievements.count)
+        var s = GameState()
+        s.owned[0] = 100
+        s.unlockAchievements()
+        let loaded = try JSONDecoder().decode(GameState.self, from: JSONEncoder().encode(s))
+        XCTAssertEqual(loaded.achievements, ["shells-100"])
+    }
+}
+
 final class FormatTests: XCTestCase {
     func testNumbers() {
         XCTAssertEqual(Format.number(0), "0")
