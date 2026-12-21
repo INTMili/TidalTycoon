@@ -37,7 +37,11 @@ xcodebuild -project TidalTycoon.xcodeproj -scheme TidalTycoon -destination "id=$
   -derivedDataPath "$DERIVED" build CODE_SIGNING_ALLOWED=NO -quiet
 echo "::endgroup::"
 
-xcrun simctl install "$UDID" "$DERIVED/Build/Products/Debug-iphonesimulator/TidalTycoon.app"
+APP="$DERIVED/Build/Products/Debug-iphonesimulator/TidalTycoon.app"
+# The App Store refuses uploads without the privacy manifest, so make sure it's in the bundle.
+plutil -lint "$APP/PrivacyInfo.xcprivacy" \
+  || { echo "::error::PrivacyInfo.xcprivacy is missing from the app bundle or invalid"; exit 1; }
+xcrun simctl install "$UDID" "$APP"
 xcrun simctl status_bar "$UDID" override --time "9:41" --batteryState charged --batteryLevel 100 \
   --cellularBars 4 --wifiBars 3 2>/dev/null || true
 

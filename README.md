@@ -46,7 +46,7 @@ A simulated greedy player opens every business in about 90 minutes. The first hi
 
 ```
 TidalTycoon.xcodeproj         Xcode project (folders sync automatically: new files are picked up)
-TidalTycoon-Info.plist        Extra Info.plist keys (dark launch screen)
+TidalTycoon-Info.plist        Extra Info.plist keys (dark launch screen, no custom encryption)
 TidalTycoon/                  The app target
   TidalTycoonApp.swift        Entry point; pauses and resumes the game with the app
   Store/GameStore.swift       Game loop (30 updates/s), autosave, offline earnings, toasts
@@ -56,6 +56,7 @@ TidalTycoon/                  The app target
   Store/Reminders.swift       Local notifications: surge ready, chest ready, vaults full
   Views/                      SwiftUI screens: scene header, Build, Managers, Upgrades, High tide, Achievements, Settings
   Assets.xcassets/            App icon, sprites, scene backdrop, colors
+  PrivacyInfo.xcprivacy       Apple's privacy manifest: no tracking, no data collected
 Packages/TycoonCore/          Game rules as a Swift package, with no UI code
   Sources/TycoonCore/
     Balance.swift             ← every tuning number and achievement lives here
@@ -93,4 +94,4 @@ tools/publish-screenshots.sh  Puts those screenshots on the screenshots branch (
 - **Retention:** Game Center achievements that mirror the in-game ones, a weekly bonus for a full 7-day chest streak.
 - **Money, if you want it:** a rewarded ad to skip the surge cooldown or double offline earnings (Google AdMob), or a one-time "double profit forever" in-app purchase (StoreKit 2).
 - **Platform:** iCloud save sync, Game Center leaderboards, and iPad layout (the app is iPhone-only for now).
-- **Shipping:** set your Team and bundle ID, add screenshots in App Store Connect, archive (Product ▸ Archive), and upload through TestFlight.
+- **Shipping:** set your Team and bundle ID, add screenshots in App Store Connect, archive (Product ▸ Archive), and upload through TestFlight. The privacy manifest (`TidalTycoon/PrivacyInfo.xcprivacy`) and the export-compliance answer are already in place; in App Store Connect's App Privacy section, the answer is "Data Not Collected".
