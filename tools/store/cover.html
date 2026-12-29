@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<!-- Store cover. Opened by tools/make-covers.cjs, which adds the game's own sprites and picks a layout. -->
+<html><head><meta charset="utf-8">
+<link rel="stylesheet" href="../../web/fonts/fonts.css">
+<style>
+html,body{margin:0;overflow:hidden;background:#06425a}
+#art{position:absolute;inset:0;width:100%;height:100%;display:block}
+.title{position:absolute;font:700 100px/.84 Fredoka;text-align:center;letter-spacing:.005em;color:#fff;white-space:nowrap;transform-origin:center}
+.title span{display:block;position:relative}
+.title .out{-webkit-text-stroke:.24em #042b3a;color:#042b3a;filter:drop-shadow(0 .055em 0 #021a24) drop-shadow(0 .09em .09em #0216208c)}
+.title .in{position:absolute;inset:0 0 -.3em;background:linear-gradient(#fff 20%,#a9f0e4 46%,#5fd4c4 66%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.title .two .in{background:linear-gradient(#fff3c4 19%,#ffd24a 43%,#f2a515 66%);-webkit-background-clip:text;background-clip:text}
+</style></head><body>
+<div id="defs"></div><svg id="art"></svg>
+<div class="title"><span class="one"><span class="out">Tidal</span><span class="in">Tidal</span></span><span class="two"><span class="out">Tycoon</span><span class="in">Tycoon</span></span></div>
+<script>
+const NS='http://www.w3.org/2000/svg';
+// small seeded random, so every render is the same
+let seed=7; const rnd=()=>{seed=(seed*16807)%2147483647; return seed/2147483647;};
+const lerp=(a,b,t)=>a+(b-a)*t;
+function bez(p,t){const u=1-t; return [0,1].map(k=>u*u*u*p[0][k]+3*u*u*t*p[1][k]+3*u*t*t*p[2][k]+t*t*t*p[3][k]);}
+// A tapering arm along a chain of curves, with suckers on one side
+function arm(chain,w0,w1,side){
+  const pts=[]; const N=26;
+  chain.forEach((c,ci)=>{for(let i=ci?1:0;i<=N;i++) pts.push(bez(c,i/N));});
+  const n=pts.length-1, L=[],R=[],mid=[];
+  pts.forEach((p,i)=>{const a=pts[Math.max(0,i-1)],b=pts[Math.min(n,i+1)]; const dx=b[0]-a[0],dy=b[1]-a[1],d=Math.hypot(dx,dy)||1; const w=lerp(w0,w1,(i/n)**.85);
+    const nx=-dy/d,ny=dx/d; L.push([p[0]+nx*w,p[1]+ny*w]); R.push([p[0]-nx*w,p[1]-ny*w]); mid.push([p[0]+nx*w*.42*side,p[1]+ny*w*.42*side,w]);});
+  const f=a=>a.map(q=>q.map(v=>v.toFixed(1)).join(' ')).join('L');
+  const tip=w1.toFixed(1);
+  const d='M'+f(L)+`A${tip} ${tip} 0 0 0 ${R[n].map(v=>v.toFixed(1)).join(' ')}L`+f(R.reverse())+'Z';
+  let s=''; for(let i=5;i<n-1;i+=3+Math.floor((1-i/n)*1.5)) s+=`<circle cx="${mid[i][0].toFixed(1)}" cy="${mid[i][1].toFixed(1)}" r="${(mid[i][2]*.3).toFixed(1)}" fill="#ffd0c0"/>`;
+  return {d,s};
+}
+const armSvg=(a,fill)=>`<path d="${a.d}" fill="${fill}" stroke="#8f2f1d" stroke-width="5" stroke-linejoin="round"/><g opacity=".9">${a.s}</g>`;
+
+// The tycoon: 520 x 560 box, centred on x=260
+function octopus(){
+  const back=[
+    arm([[[180,360],[90,390],[40,430],[60,500]],[[60,500],[72,540],[120,538],[118,505]]],34,9,1),
+    arm([[[340,360],[430,390],[480,430],[460,500]],[[460,500],[448,540],[400,538],[402,505]]],34,9,-1)];
+  const up=[
+    arm([[[165,330],[70,350],[10,300],[22,214]],[[22,214],[28,168],[78,160],[82,196]]],32,9,-1),
+    arm([[[355,330],[450,350],[510,300],[498,214]],[[498,214],[492,168],[442,160],[438,196]]],32,9,1)];
+  const front=[
+    arm([[[215,375],[170,450],[190,510],[150,540]],[[150,540],[120,556],[100,530],[118,518]]],36,9,1),
+    arm([[[305,375],[350,450],[330,510],[370,540]],[[370,540],[400,556],[420,530],[402,518]]],36,9,-1),
+    arm([[[260,380],[250,460],[285,500],[262,545]],[[262,545],[246,572],[222,556],[236,542]]],36,9,1)];
+  return `
+  <g>${back.map(a=>armSvg(a,'#e25f42')).join('')}</g>
+  <g>${up.map(a=>armSvg(a,'url(#skin)')).join('')}</g>
+  <g>${front.map(a=>armSvg(a,'url(#skin)')).join('')}</g>
+  <path d="M112 262C104 130 178 78 260 78s156 52 148 184c-3 78-60 138-148 138s-145-60-148-138z" fill="url(#skin)" stroke="#8f2f1d" stroke-width="6"/>
+  <path d="M132 250c-4-92 38-142 100-152-50 24-82 74-78 150 1 30 8 54 18 74-24-16-38-40-40-72z" fill="#ffb39c" opacity=".75"/>
+  <g fill="#ffd0c0" opacity=".55"><circle cx="352" cy="140" r="11"/><circle cx="378" cy="172" r="7"/><circle cx="340" cy="168" r="5"/></g>
+  <g fill="#ff5a4a" opacity=".45"><ellipse cx="160" cy="300" rx="24" ry="14"/><ellipse cx="360" cy="300" rx="24" ry="14"/></g>
+  <g stroke="#8f2f1d" stroke-width="5"><ellipse cx="204" cy="238" rx="41" ry="47" fill="#fff"/><ellipse cx="316" cy="238" rx="41" ry="47" fill="#fff"/></g>
+  <g fill="#10303d"><ellipse cx="212" cy="243" rx="25" ry="30"/><ellipse cx="308" cy="243" rx="25" ry="30"/></g>
+  <g fill="#fff"><circle cx="221" cy="230" r="10"/><circle cx="317" cy="230" r="10"/><circle cx="204" cy="257" r="5"/><circle cx="300" cy="257" r="5"/></g>
+  <path d="M166 186c14-14 40-20 62-10M354 176c-18-12-44-10-60 2" fill="none" stroke="#8f2f1d" stroke-width="10" stroke-linecap="round"/>
+  <circle cx="316" cy="238" r="56" fill="#bff3ea" fill-opacity=".16" stroke="#8a5a06" stroke-width="16"/><circle cx="316" cy="238" r="56" fill="none" stroke="url(#gold)" stroke-width="9"/>
+  <path d="M368 262c26 30 26 60 12 92" fill="none" stroke="#8a5a06" stroke-width="8" stroke-linecap="round"/><path d="M368 262c26 30 26 60 12 92" fill="none" stroke="#ffd24a" stroke-width="4" stroke-dasharray="7 6" stroke-linecap="round"/>
+  <path d="M206 312c26 46 82 46 108 0-34 12-74 12-108 0z" fill="#7a1f1f" stroke="#8f2f1d" stroke-width="6" stroke-linejoin="round"/><path d="M214 317c28 9 64 9 92 0-3 7-8 12-13 15-20 5-46 5-66 0-5-3-10-8-13-15z" fill="#fff"/><path d="M236 341c14-11 36-11 48 0-14 7-34 7-48 0z" fill="#ff8f86"/>
+  <g transform="rotate(-9 260 96)">
+    <path d="M176 92 188-28c30-12 114-12 144 0l12 120z" fill="url(#hat)" stroke="#04161e" stroke-width="6" stroke-linejoin="round"/>
+    <path d="M182 34c40 14 116 14 156 0l5 44c-44 16-122 16-166 0z" fill="url(#gold)" stroke="#8a5a06" stroke-width="4"/>
+    <path d="M204-26c-6 34-10 70-12 104" stroke="#5f93a8" stroke-width="11" stroke-linecap="round" opacity=".6" fill="none"/>
+    <ellipse cx="260" cy="94" rx="136" ry="25" fill="url(#hat)" stroke="#04161e" stroke-width="6"/><path d="M142 90c40-15 196-15 236 0" stroke="#5f93a8" stroke-width="6" stroke-linecap="round" opacity=".5" fill="none"/>
+    <use href="#s-shell" x="232" y="24" width="56" height="56"/>
+  </g>
+  <use href="#s-coin" x="-22" y="96" width="132" height="132" transform="rotate(-10 44 162)"/>
+  <g transform="translate(476 160)"><circle r="60" fill="#fff" opacity=".22"/><circle r="46" fill="url(#pearl)" stroke="#8f7fa6" stroke-width="4"/><ellipse cx="-15" cy="-17" rx="13" ry="9" fill="#fff" transform="rotate(-35 -15 -17)"/></g>`;
+}
+function pile(cx,base,w,h,size){ // a heap of coins, back rows first
+  let out=''; const rows=Math.round(h/(size*.30));
+  for(let r=rows;r>=0;r--){const y=base-r*size*.30, half=w/2*Math.sqrt(Math.max(0,1-(r/(rows+.6))**1.5)); const n=Math.max(1,Math.round(half*2/(size*.62)));
+    for(let i=0;i<=n;i++){const x=cx-half+(n?half*2*i/n:half)+(rnd()-.5)*size*.24, s=size*lerp(.86,1.08,rnd()), a=(rnd()-.5)*50, f=lerp(.62,.98,rnd());
+      out+=`<g transform="translate(${x.toFixed(1)} ${(y+(rnd()-.5)*size*.14).toFixed(1)}) rotate(${a.toFixed(0)}) scale(1 ${f.toFixed(2)})"><circle r="${(s*.47).toFixed(1)}" cy="${(s*.07).toFixed(1)}" fill="#a86f08"/><use href="#s-coin" x="${(-s/2).toFixed(1)}" y="${(-s/2).toFixed(1)}" width="${s.toFixed(1)}" height="${s.toFixed(1)}"/></g>`;}}
+  return out;
+}
+function bubbles(W,H,n,clear){let o=''; for(let i=0;i<n;i++){const x=rnd()*W,y=rnd()*H*.86,r=lerp(5,22,rnd()**2)*Math.min(W,H)/900; if(clear&&clear(x,y)) continue; o+=`<g opacity="${lerp(.35,.8,rnd()).toFixed(2)}"><circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${r.toFixed(1)}" fill="#d8fbff22" stroke="#d8fbff" stroke-width="${(r*.14).toFixed(1)}"/><circle cx="${(x-r*.35).toFixed(1)}" cy="${(y-r*.35).toFixed(1)}" r="${(r*.2).toFixed(1)}" fill="#fff"/></g>`;} return o;}
+const spr=(id,x,y,s,extra='')=>`<use href="#s-${id}" x="${x}" y="${y}" width="${s}" height="${s}" ${extra}/>`;
+
+const LAYOUTS={ // octopus: x,y of its box and scale; t: title centre and size; everything else is scenery
+  landscape:{o:[1130,250,1.42],t:[590,360,268],pile:[1500,1085,1500,190,120],city:[400,545,390],sub:[0,0,0],reef:[700,690,130],kelp:[-30,600,360],glow:[935,640,150],shell:[620,905,120],pearl:[80,880,170]},
+  portrait: {o:[85,800,1.75],t:[540,370,284],pile:[540,1935,1400,270,136],city:[640,1010,460],sub:[24,640,260],reef:[850,690,140],kelp:[-60,1180,420],glow:[900,1330,150],shell:[60,1630,0],pearl:[860,1600,0]},
+  tall:     {o:[112,505,1.1],t:[400,205,200],pile:[400,1212,1080,170,98],city:[520,600,330],sub:[14,400,190],reef:[610,425,105],kelp:[-50,720,300],glow:[660,770,120],shell:[0,0,0],pearl:[0,0,0]},
+  square:   {o:[181,322,.84],t:[400,150,150],pile:[400,812,1000,110,82],city:[530,380,280],sub:[20,300,160],reef:[640,250,0],kelp:[-40,440,260],glow:[668,560,110],shell:[0,0,0],pearl:[0,0,0]},
+  itch:     {o:[655,262,1.12],t:[318,240,166],pile:[850,1012,1100,150,96],city:[60,500,400],sub:[930,40,230],reef:[470,520,110],kelp:[-50,600,300],glow:[1150,560,110],shell:[330,860,90],pearl:[60,840,130]},
+};
+window.draw=(name,W,H)=>{
+  const L=LAYOUTS[name], horizon=H*.80, art=document.getElementById('art'); art.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  const [ox,oy,os]=L.o, fx=ox+260*os, fy=oy+230*os, S=Math.min(W,H);
+  const s=(k,extra)=>L[k]&&L[k][2]?spr(k,...L[k],extra):'';
+  art.innerHTML=`<defs>
+    <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#39d0d6"/><stop offset=".42" stop-color="#138fa8"/><stop offset="1" stop-color="#06425a"/></linearGradient>
+    <radialGradient id="glowback"><stop offset="0" stop-color="#d9fff4" stop-opacity=".95"/><stop offset=".45" stop-color="#8ff0e2" stop-opacity=".42"/><stop offset="1" stop-color="#5fd4c4" stop-opacity="0"/></radialGradient>
+    <radialGradient id="skin" gradientUnits="userSpaceOnUse" cx="215" cy="170" r="380"><stop offset="0" stop-color="#ff9f86"/><stop offset=".5" stop-color="#ff7450"/><stop offset="1" stop-color="#d94c2f"/></radialGradient>
+    <linearGradient id="hat" x1="0" x2="1"><stop offset="0" stop-color="#23495c"/><stop offset=".5" stop-color="#12303f"/><stop offset="1" stop-color="#0a1f2a"/></linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0b0"/><stop offset=".5" stop-color="#ffc83d"/><stop offset="1" stop-color="#e09a12"/></linearGradient>
+    <radialGradient id="pearl" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#fff"/><stop offset=".6" stop-color="#eadcf2"/><stop offset="1" stop-color="#b8a5cc"/></radialGradient>
+    <linearGradient id="ray" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".42"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <linearGradient id="beach" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0d6a6"/><stop offset="1" stop-color="#c39f6c"/></linearGradient></defs>
+  <rect width="${W}" height="${H}" fill="url(#sea)"/>
+  ${[.06,.24,.47,.66,.88].map((x,i)=>`<path d="M${W*x} -10h${S*(.07+.05*(i%2))}L${W*x-S*(.10+.1*(i%3))} ${H*.86}h-${S*(.13+.05*(i%2))}z" fill="url(#ray)" opacity="${i%2?.5:.8}"/>`).join('')}
+  <path d="M0 ${horizon-S*.17}c${W*.12}-${S*.13} ${W*.24}-${S*.12} ${W*.36}-${S*.02}s${W*.22}-${S*.12} ${W*.36}-${S*.01} ${W*.18}-${S*.05} ${W*.28} 0V${H}H0z" fill="#0c7c93" opacity=".75"/>
+  <path d="M0 ${horizon-S*.05}c${W*.16}-${S*.09} ${W*.3}-${S*.05} ${W*.46}-${S*.01}s${W*.34}-${S*.08} ${W*.54} 0V${H}H0z" fill="#0a647c"/>
+  <circle cx="${fx}" cy="${fy}" r="${430*os}" fill="url(#glowback)"/>
+  ${s('city')}${s('kelp')}
+  <path d="M0 ${horizon+S*.035}c${W*.18}-${S*.06} ${W*.34}-${S*.045} ${W*.5}-${S*.01}s${W*.3}-${S*.05} ${W*.5} 0V${H}H0z" fill="url(#beach)"/>
+  ${s('glow')}${s('sub')}${s('reef')}
+  ${bubbles(W,H,Math.round(W*H/36000),(x,y)=>Math.hypot(x-fx,y-fy)<300*os)}
+  <ellipse cx="${fx}" cy="${oy+560*os}" rx="${300*os}" ry="${34*os}" fill="#5d3c0e" opacity=".35"/>
+  ${pile(...L.pile)}
+  <g transform="translate(${ox} ${oy}) scale(${os})">${octopus()}</g>
+  ${pile(L.pile[0],H+L.pile[4]*.22,L.pile[2]*1.05,L.pile[4]*.42,L.pile[4]*1.12)}
+  ${s('pearl')}${s('shell')}`;
+  const t=document.querySelector('.title'); const [tx,ty,ts]=L.t; t.style.fontSize=ts+'px'; t.style.left=tx+'px'; t.style.top=ty+'px'; t.style.transform='translate(-50%,-50%) rotate(-3deg)';
+};
+</script></body></html>

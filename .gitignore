@@ -13,3 +13,5 @@ Packages/TycoonCore/.swiftpm/
 tools/.render.png
 tools/AppIcon-render.png
 node_modules/
+# web builds
+dist/

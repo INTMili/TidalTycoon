@@ -1,0 +1,9 @@
+{
+  "loadingScreenType": "ring",
+  "sendAnalyticsEvents": false,
+  "advertisement": {
+    "useAdvertisementErrorPopup": false,
+    "initialInterstitialDelay": 120,
+    "minimumDelayBetweenInterstitial": 180
+  }
+}
