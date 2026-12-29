@@ -38,6 +38,9 @@ node tools/make-media.cjs shots          # launch/screenshots
 node tools/make-media.cjs video-wide     # launch/video, not kept in git (video-tall makes the other one)
 ```
 
-## Ideas, best first
+## Later
 
-1. Other sites: itch.io with the plain build, then Kongregate (70% share, but its ads are paused until some time in 2027).
+Nothing is left to do without the owner. These two need an account from them as well:
+
+1. itch.io with the plain build. Browser games can only take donations there.
+2. Kongregate (70% share, but its ads are paused until some time in 2027).
