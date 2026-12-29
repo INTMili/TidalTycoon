@@ -14,6 +14,7 @@ Read this first when you pick the work back up. Work happens on the branch `clau
 
 - The browser game fills any window from 320 px phones to 1920 × 1080, with sound, a mute button and a "next goal" card.
 - Two builds from one source: `ads` for game sites (Playgama Bridge 2.5.3) and `plain` without ads.
+- A golden fish swims by every minute or two and pays half a minute of income to whoever catches it. It never swims over an ad button. Only the browser game has it, not the iPhone app.
 - 12 languages: English, Spanish, Portuguese, French, German, Italian, Polish, Turkish, Russian, Indonesian, Japanese and Korean. The game follows the site or the browser, and there is a menu on the High tide tab. AI wrote the translations and no native speaker has checked them.
 - Tests in a real browser for saving, offline earnings, every way an ad can end, blocked site scripts, 11 screen sizes, and every language on 5 sizes. The game sites' own scripts are stand-ins in these tests, so the first upload to a real site still needs a look.
 - Covers, screenshots, two preview videos and the listing text.

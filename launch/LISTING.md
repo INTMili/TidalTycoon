@@ -25,13 +25,14 @@ When growth slows down, ride the high tide. It washes everything away except you
 - 28 upgrades and 12 achievements
 - Up to 8 hours of earnings while you're away
 - A tide surge that doubles every profit
+- Golden fish that pay whoever is quick enough to catch them
 - A daily chest that grows with your streak
 - Plays on phones, tablets and computers
 - In 12 languages
 
 ## How to play
 
-Click or tap a business to run it. Buy more of it to raise its profit: owning 10, 25, 50 or 100 doubles it. Hire a manager and the business runs by itself. Check the Upgrades tab for ×3 boosts, and start a tide surge whenever it's ready.
+Click or tap a business to run it. Buy more of it to raise its profit: owning 10, 25, 50 or 100 doubles it. Hire a manager and the business runs by itself. Check the Upgrades tab for ×3 boosts, start a tide surge whenever it's ready, and catch the golden fish when one swims by.
 
 ## Controls
 

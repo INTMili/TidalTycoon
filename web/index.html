@@ -68,8 +68,12 @@ p{margin:0}
 .crate span{font-size:13px;font-weight:800;color:var(--gold)}
 @keyframes crate{to{transform:translate(-50%,-5px)}}
 .tile.coach{animation:coach 1.1s ease-in-out infinite}
-.tile.coach::after{content:attr(data-tip);white-space:nowrap;position:absolute;top:-8px;right:-10px;padding:0 9px;border-radius:11px;background:var(--coral);color:var(--onCoral);font:700 14px/22px var(--round)}
+.coach::after{content:attr(data-tip);white-space:nowrap;position:absolute;top:-8px;right:-10px;padding:0 9px;border-radius:11px;background:var(--coral);color:var(--onCoral);font:700 14px/22px var(--round)}
 @keyframes coach{50%{transform:scale(1.07)}}
+.fish{position:absolute;z-index:2;left:0;width:72px;height:52px;display:grid;place-items:center;background:radial-gradient(closest-side,#ffe08a99,#ffe08a00)}
+.fish[hidden]{display:none}
+.fish svg{width:50px;height:50px}
+.fishpop{position:absolute;z-index:3;font:700 22px var(--round);color:var(--gold);text-shadow:0 1px 3px #000a;white-space:nowrap;pointer-events:none;animation:float 1.2s ease-out forwards}
 .tile.new{width:112px;height:112px;border-radius:28px}.tile.new svg{width:92px;height:92px}
 .withad{display:flex;align-items:center;justify-content:center;gap:8px}
 /* Covers the game while an ad loads, so a quick tap can't land on it */
@@ -214,6 +218,7 @@ button.ghostbtn{text-decoration:underline}
   <symbol id="s-gift" viewBox="0 0 64 64"><path d="M32 20c-4-9-15-11-15-4 0 4 7 4 15 4zm0 0c4-9 15-11 15-4 0 4-7 4-15 4z" fill="none" stroke="#2b1d00" stroke-width="4" stroke-linejoin="round"/><rect x="9" y="21" width="46" height="12" rx="3" fill="#2b1d00"/><rect x="13" y="35" width="38" height="20" rx="3" fill="#2b1d00"/><rect x="29" y="21" width="6" height="34" fill="#ffc83d"/></symbol>
   <symbol id="s-trophy" viewBox="0 0 64 64"><path d="M18 10h28v14a14 14 0 0 1-28 0z" fill="currentColor"/><path d="M18 14H8v4a10 10 0 0 0 10 10M46 14h10v4a10 10 0 0 1-10 10" fill="none" stroke="currentColor" stroke-width="4"/><path d="M28 37h8v9h-8z" fill="currentColor"/><rect x="19" y="46" width="26" height="8" rx="3" fill="currentColor"/></symbol>
   <symbol id="s-crate" viewBox="0 0 64 64"><ellipse cx="32" cy="57" rx="22" ry="3" fill="#00000033"/><rect x="10" y="16" width="44" height="40" rx="4" fill="#b9793a"/><path d="M10 36h44v16a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4z" fill="#9c6129"/><path d="M12 20l40 32M52 20 12 52" stroke="#7d4b1c" stroke-width="5"/><path d="M10 26v-6a4 4 0 0 1 4-4h36a4 4 0 0 1 4 4v6zM10 46h44v6a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4z" fill="#d79a55"/><circle cx="32" cy="36" r="8" fill="url(#coinG)"/></symbol>
+  <symbol id="s-fish" viewBox="0 0 64 64"><path d="M19 32 4 19c4 9 4 17 0 26z" fill="#f2a515"/><path d="M27 20c3-9 14-11 19-5l-5 7z" fill="#f2a515"/><ellipse cx="37" cy="32" rx="22" ry="14" fill="url(#coinG)"/><path d="M16 35c5 8 13 11 21 11 10 0 18-5 21-12-9 6-31 8-42 1z" fill="#c7890a" opacity=".45"/><path d="M31 34c5 1 7 4 6 10-6 0-9-4-9-8z" fill="#d99a10"/><circle cx="49" cy="29" r="4.2" fill="#fff"/><circle cx="50" cy="29.5" r="2.3" fill="#10303d"/><path d="M24 25c4-4 9-5 14-5" stroke="#fff6cf" stroke-width="2.6" fill="none" stroke-linecap="round"/></symbol>
   <symbol id="s-ad" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="4" fill="currentColor"/><path d="M10 8.5v7l6-3.5z" fill="#042431"/></symbol>
   <symbol id="s-sound" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
   <symbol id="s-globe" viewBox="0 0 24 24"><path d="M3 12h18M12 3c-5 5-5 13 0 18M12 3c5 5 5 13 0 18" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
@@ -257,6 +262,7 @@ button.ghostbtn{text-decoration:underline}
         <div class="raterow"><p class="rate"><b id="rate">0</b> per second</p><button class="surge" id="surge" data-act="surge"><b id="surgeT">Tide surge</b><span><svg class="adi" aria-hidden="true"><use href="#s-ad"/></svg> <span id="surgeD"></span></span></button></div>
       </div>
       <button class="crate" id="crate" data-act="crate" hidden><svg aria-hidden="true"><use href="#s-crate"/></svg><span><b>Drifting crate</b><svg class="adi" aria-hidden="true"><use href="#s-ad"/></svg> <span id="crateR">Watch ad</span></span></button>
+      <button class="fish" id="fish" data-act="fish" aria-label="Golden fish" hidden><svg aria-hidden="true"><use href="#s-fish"/></svg></button>
     </div>
     <div class="side">
       <div class="stat goal" id="goal"><div class="top"><p>Next goal</p><span id="goalB"></span></div><p><b id="goalN"></b> <span id="goalD"></span></p><div class="prog"><i id="goalW"></i><span id="goalP"></span></div></div>
@@ -438,7 +444,7 @@ function fmtT(s){
 const spanT=s=>s>=60&&s<3600&&s%60<1?L`${Math.floor(s/60)}m`:s>=3600&&s%3600<60?L`${Math.floor(s/3600)}h`:fmtT(s);
 
 // ---------- State ----------
-const fresh = ()=>({v:1,cash:0,run:0,life:0,stones:0,owned:[1,0,0,0,0,0,0,0],mgr:BIZ.map(()=>false),upg:[],prog:BIZ.map(()=>0),on:BIZ.map(()=>false),surge:0,cool:0,ach:[],surges:0,tides:0,chestAt:0,streak:0,mute:false,met:0,taps:0,mode:'1',tab:'biz',lang:'',saved:Date.now()});
+const fresh = ()=>({v:1,cash:0,run:0,life:0,stones:0,owned:[1,0,0,0,0,0,0,0],mgr:BIZ.map(()=>false),upg:[],prog:BIZ.map(()=>0),on:BIZ.map(()=>false),surge:0,cool:0,ach:[],surges:0,tides:0,chestAt:0,streak:0,mute:false,met:0,taps:0,fish:0,mode:'1',tab:'biz',lang:'',saved:Date.now()});
 function sane(d){
   const f=fresh();
   if(!d||d.v!==1) return f;
@@ -471,6 +477,7 @@ function hold(why,on){
   const was=holds.size>0; if(on) holds.add(why); else holds.delete(why);
   if(why==='ad') last=performance.now();
   const is=holds.size>0; if(was===is) return;
+  if(is) fishGone();
   Sound.sleep(is);
   if(playing) Platform.send(is?'gameplay_stopped':'gameplay_started');
 }
@@ -519,7 +526,7 @@ const CRATE_FIRST=240, CRATE_EVERY=300, CRATE_STAY=90, CRATE_SECONDS=15*60, BREA
 let crateIn=CRATE_FIRST;
 const crateReward=()=>Math.max(baseIdle()*CRATE_SECONDS,S.run*0.1,40);
 function drawCrate(){
-  const show=crateIn<=0&&adsOn(); $('crate').hidden=!show;
+  const show=crateIn<=0&&adsOn()&&$('fish').hidden; $('crate').hidden=!show;
   if(show) setT($('crateR'),L`Watch ad: +${fmt(crateReward())}`);
 }
 function openCrate(){
@@ -538,6 +545,31 @@ function gotCard(art,title,text,x,spot,offer){
 function double(){
   const {x,spot}=bonus; closeModal();
   watch(spot,()=>{earn(x); Sound.play('milestone'); toast(L`Doubled: +${fmt(x)} more`);});
+}
+
+// A golden fish swims by every minute or two and pays half a minute of income to whoever catches it.
+// It keeps clear of the surge button and the crate, so a quick tap never opens an ad.
+const FISH_FIRST=40, FISH_EVERY=70, FISH_SPREAD=50, FISH_SWIM=10, FISH_SECONDS=30;
+let fishIn=FISH_FIRST, swimLeft=0, swim=null;
+const fishReward=()=>Math.max(baseIdle()*FISH_SECONDS,S.run*0.01,10);
+function sendFish(){
+  const f=$('fish'), sea=f.parentElement, w=sea.clientWidth, back=Math.random()<.5;
+  fishIn=FISH_EVERY+Math.random()*FISH_SPREAD; f.hidden=false;
+  const high=document.querySelector('.hud').offsetHeight+4, low=Math.max(high,sea.clientHeight-54);
+  f.style.top=high+(low-high)*.45+'px';
+  f.classList.toggle('coach',!S.fish); f.dataset.tip=L`Tap!`;
+  f.firstElementChild.style.transform=back?'scaleX(-1)':''; // it looks where it swims
+  const path=matchMedia('(prefers-reduced-motion:reduce)').matches?[w/2-36,w/2-36]:back?[w,-72]:[-72,w];
+  swim=f.animate(path.map(x=>({transform:`translateX(${x}px)`})),{duration:FISH_SWIM*1000,fill:'forwards'}); swimLeft=FISH_SWIM;
+}
+function fishGone(){$('fish').hidden=true; swim?.cancel(); swim=null; swimLeft=0;}
+function catchFish(){
+  const f=$('fish'); if(f.hidden) return;
+  const x=fishReward(), at=f.getBoundingClientRect(), sea=f.parentElement.getBoundingClientRect(), e=document.createElement('span');
+  e.className='fishpop'; e.textContent='+'+fmt(x); e.style.top=at.top-sea.top+'px';
+  e.style.left=Math.max(50,Math.min(sea.width-50,at.left-sea.left+at.width/2))+'px'; // stays inside the scene
+  f.parentElement.append(e); setTimeout(()=>e.remove(),1200);
+  fishGone(); S.fish++; earn(x); Sound.play('milestone');
 }
 
 // ---------- Simulation ----------
@@ -692,7 +724,7 @@ function tide(){
 async function tideGo(){
   closeModal(); await pauseAd('high_tide');
   const c=claimable(); if(c<=0) return;
-  const keep={stones:S.stones+c,life:S.life,mode:S.mode,surge:S.surge,cool:S.cool,ach:S.ach,surges:S.surges,tides:S.tides+1,chestAt:S.chestAt,streak:S.streak,mute:S.mute,met:S.met,taps:S.taps,lang:S.lang};
+  const keep={stones:S.stones+c,life:S.life,mode:S.mode,surge:S.surge,cool:S.cool,ach:S.ach,surges:S.surges,tides:S.tides+1,chestAt:S.chestAt,streak:S.streak,mute:S.mute,met:S.met,taps:S.taps,fish:S.fish,lang:S.lang};
   S=Object.assign(fresh(),keep); have=new Set();
   buildBiz(); refreshLists(); save(); Sound.play('tide');
   toast(L`The tide brought ${stonesText(c)}`);
@@ -827,7 +859,9 @@ function frame(now){
   requestAnimationFrame(frame);
   if(holds.size){if(holds.has('ad')) last=now; return;}
   let dt=(now-last)/1000; last=now;
-  if(dt>5) away(dt,true); else {step(dt); crateIn-=dt; if(crateIn<-CRATE_STAY) crateIn=CRATE_EVERY;}
+  if(dt>5) away(dt,true); else {step(dt); crateIn-=dt; if(crateIn<-CRATE_STAY) crateIn=CRATE_EVERY;
+    if(swimLeft>0&&(swimLeft-=dt)<=0) fishGone();
+    fishIn-=dt; if(fishIn<=0&&$('crate').hidden&&$('modal').hidden) sendFish();}
   setT($('cash'),fmt(S.cash));
   setT($('rate'),fmt(idleRate()));
   if(S.tab==='biz'){ if(shown!==visibleCount()){shown=visibleCount(); buildBiz();} drawBiz(); }
@@ -846,10 +880,11 @@ document.addEventListener('click',e=>{
   if(t.dataset.tab) return setTab(t.dataset.tab);
   if(t.dataset.mode){S.mode=t.dataset.mode; for(const b of document.querySelectorAll('[data-mode]')) b.setAttribute('aria-pressed',String(b.dataset.mode===S.mode)); return;}
   const i=+t.dataset.i;
-  ({ach:showAch,chest:openChest,surge:tapSurge,crate:openCrate,double,mute:()=>{S.mute=!S.mute; drawMute(); save();},
+  ({ach:showAch,chest:openChest,surge:tapSurge,crate:openCrate,fish:catchFish,double,mute:()=>{S.mute=!S.mute; drawMute(); save();},
     next:()=>{closeModal(); if(i>=BREAK_FROM) pauseAd('new_business');},
     tap:()=>tap(i),buy:()=>buy(i),hire:()=>hire(i),upg:()=>upgrade(t.dataset.id),tide,tideGo,wipe,wipeGo,close:closeModal})[t.dataset.act]?.();
 });
+$('fish').addEventListener('pointerdown',catchFish); // it moves, so don't wait for the finger to lift
 $('modal').addEventListener('click',e=>{if(e.target===$('modal')&&!modalStays)closeModal();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!modalStays)closeModal();});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save(); if(!holds.size)Sound.sleep(document.hidden);});

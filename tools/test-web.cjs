@@ -81,6 +81,10 @@ const MID = { cash:5e5, run:2e6, life:2e6, owned:[60,30,20,2,0,0,0,0], mgr:[true
   // and not ours. The same code of ours runs on Playgama, where nothing is ignored.
   const ours = (errors, site) => site === 'crazy_games' ? errors.filter(e => e !== 'undefined') : errors;
 
+  // A site with ads that always play, for the plain build
+  const ADS = `window.Platform={ready:Promise.resolve(),load:async()=>JSON.parse(localStorage.getItem('${KEY}')),save(s){localStorage.setItem('${KEY}',JSON.stringify(s))},
+    canReward:()=>true,reward:async(s,open)=>{open();return 'watched'},breakAd:async()=>{},send(){},onPause(){},onSound(){},language:()=>''}`;
+
   // Runs in the page: what doesn't fit on the tab that is open now
   const misfits = t => {
     const out = [], W = innerWidth, H = innerHeight, d = document.documentElement;
@@ -136,6 +140,25 @@ const MID = { cash:5e5, run:2e6, life:2e6, owned:[60,30,20,2,0,0,0,0], mgr:[true
   }
   }
 
+  if (part === 'plain') {
+    console.log('\nThe golden fish');
+    await Promise.all([[320, 568, true], [390, 844, true], [844, 390, true], [800, 450], [1280, 720], [1920, 1080]].map(async ([w, h, touch]) => {
+      const { page: p, errors } = await open('plain', { w, h, touch, clock: true, init: ADS, store: [KEY, JSON.stringify(save({ ...MID, cool: 9999 }))] });
+      for (let n = 0; n < 20 && !(await p.locator('#bizList .card').count()); n++) await p.clock.runFor(300);
+      for (let n = 0; n < 60 && !(await vis(p, '#fish')); n++) await p.clock.runFor(1000);
+      // follow its whole way across, the ad button must never be under it
+      const way = await p.evaluate(() => { const f = document.getElementById('fish'), a = f.getAnimations()[0], sea = document.querySelector('.stage').getBoundingClientRect(), out = []; a.pause();
+        for (let t = 0; t < 10000; t += 250) { a.currentTime = t; const b = f.getBoundingClientRect(), s = document.getElementById('surge').getBoundingClientRect();
+          if (b.top < s.bottom && b.bottom > s.top && b.left < s.right && b.right > s.left) out.push('over the ad button at ' + t); if (b.bottom > sea.bottom || b.top < sea.top) out.push('outside the scene at ' + t); }
+        a.currentTime = 5000; return out; });
+      const box = await p.locator('#fish').boundingBox(), hint = await p.locator('#fish.coach').count(), had = (await stored(p)).fish, x = box.x + box.width / 2, y = box.y + box.height / 2;
+      await (touch ? p.touchscreen.tap(x, y) : p.mouse.click(x, y)); await p.clock.runFor(300);
+      const pop = await p.locator('.fishpop').allInnerTexts(); await p.clock.runFor(6000); const s = await stored(p);
+      ok(`${w}x${h}: swims clear of the ad button and pays when caught`, !way.length && hint === 1 && !had && s.fish === 1 && pop.length === 1 && !(await vis(p, '#fish')) && !(await vis(p, '#wait')) && !errors.length, [way, hint, had, s.fish, pop, errors]);
+      await p.context().close();
+    }));
+  }
+
   if (part === 'crazy_games' || part === 'playgama') {
     const site = part;
     console.log(`\nAd build on ${site}`);
@@ -150,11 +173,13 @@ const MID = { cash:5e5, run:2e6, life:2e6, owned:[60,30,20,2,0,0,0,0], mgr:[true
       ok('doubling is offered next to a plain Collect', /Collect/.test(await text(p, '#sheet')) && /Watch ad: ×2/.test(await text(p, '#sheet')));
       const got = await text(p, '#sheet .num');
       await p.waitForTimeout(1500);
+      await p.evaluate(() => { __ad.ms = 2000; }); // long enough to look around while it plays
       await p.click('[data-act=double]'); await p.waitForFunction(() => __log.includes('open'));
       const c1 = await cash(); await p.waitForTimeout(200); const c2 = await cash();
       ok('game stands still during the ad', c1 === c2 && await vis(p, '#wait'), [c1, c2]);
       ok('watching doubles the coins', await toast(p, 'Doubled: ' + got), got);
       ok('the wait layer is gone', !(await vis(p, '#wait')));
+      await p.evaluate(() => { __ad.ms = 300; });
       await p.waitForTimeout(400);
       ok('surge offers an ad while recharging', /Surge again/.test(await text(p, '#surge')) && /Watch ad/.test(await text(p, '#surge')));
       if (site === 'playgama') {
@@ -188,8 +213,11 @@ const MID = { cash:5e5, run:2e6, life:2e6, owned:[60,30,20,2,0,0,0,0], mgr:[true
       await r.locator('[data-act=next]').click(); await r.clock.runFor(1500);
       ok('one ad break when moving on', (await r.evaluate(() => __log.filter(x => x.startsWith('ad:')))).length === 1, await r.evaluate(() => __log));
       ok('game continues after the break', !(await vis(r, '#wait')));
-      for (let n = 0; n < 5; n++) await r.clock.runFor(25e3);
-      ok('the crate drifts in after 4 minutes', await vis(r, '#crate'), await text(r, '#stage').catch(() => ''));
+      await r.clock.runFor(90e3); let both = false; // the crate comes after 4 minutes, or up to 10 seconds later if a fish is swimming
+      for (let n = 0; n < 12 && !(await vis(r, '#crate')); n++) await r.clock.runFor(5e3);
+      ok('the crate drifts in after 4 minutes', await vis(r, '#crate'));
+      for (let n = 0; n < 6; n++) { both ||= await vis(r, '#crate') && await vis(r, '#fish'); await r.clock.runFor(5e3); }
+      ok('and no fish swims past it', !both && await vis(r, '#crate'));
       const label = await text(r, '#crateR'); await r.evaluate(() => { __ad.mode = 'watched'; });
       await r.locator('#crate').click({ force: true }); await r.clock.runFor(1500);
       ok('crate pays what it promised', (await r.locator('.toast').allInnerTexts()).some(t => t.includes(label.replace('Watch ad: +', ''))), [label, await r.locator('.toast').allInnerTexts()]);
@@ -247,9 +275,6 @@ const MID = { cash:5e5, run:2e6, life:2e6, owned:[60,30,20,2,0,0,0,0], mgr:[true
   if (part === 'words') {
     const ALL = { es: 'es-MX', pt: 'pt-BR', fr: 'fr-FR', de: 'de-DE', it: 'it-IT', pl: 'pl-PL', tr: 'tr-TR', ru: 'ru-RU', id: 'id-ID', ja: 'ja-JP', ko: 'ko-KR' };
     console.log('\nLanguages');
-    // A site with ads that always play, so their labels are on screen too
-    const ADS = `window.Platform={ready:Promise.resolve(),load:async()=>JSON.parse(localStorage.getItem('${KEY}')),save(s){localStorage.setItem('${KEY}',JSON.stringify(s))},
-      canReward:()=>true,reward:async(s,open)=>{open();return 'watched'},breakAd:async()=>{},send(){},onPause(){},onSound(){},language:()=>''}`;
     const SIZES = [[320, 568], [360, 640], [390, 844], [844, 390], [1280, 720]];
     // Runs in the page: English that should have been translated, and words outside their box
     const leftovers = async lang => {
