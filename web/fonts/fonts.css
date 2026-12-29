@@ -3,3 +3,10 @@
 @font-face{font-family:Nunito;font-weight:600;font-display:swap;src:url(nunito-600.woff2) format("woff2")}
 @font-face{font-family:Nunito;font-weight:700;font-display:swap;src:url(nunito-700.woff2) format("woff2")}
 @font-face{font-family:Nunito;font-weight:800;font-display:swap;src:url(nunito-800.woff2) format("woff2")}
+/* Extra letters, only fetched when a page has them: Polish and Turkish, then Russian */
+@font-face{font-family:Nunito;font-weight:600;font-display:swap;src:url(nunito-600-ext.woff2) format("woff2");unicode-range:U+100-130,U+132-151,U+154-17E,U+218-21B}
+@font-face{font-family:Nunito;font-weight:700;font-display:swap;src:url(nunito-700-ext.woff2) format("woff2");unicode-range:U+100-130,U+132-151,U+154-17E,U+218-21B}
+@font-face{font-family:Nunito;font-weight:800;font-display:swap;src:url(nunito-800-ext.woff2) format("woff2");unicode-range:U+100-130,U+132-151,U+154-17E,U+218-21B}
+@font-face{font-family:Nunito;font-weight:600;font-display:swap;src:url(nunito-600-cyr.woff2) format("woff2");unicode-range:U+400-45F,U+490-491,U+2116}
+@font-face{font-family:Nunito;font-weight:700;font-display:swap;src:url(nunito-700-cyr.woff2) format("woff2");unicode-range:U+400-45F,U+490-491,U+2116}
+@font-face{font-family:Nunito;font-weight:800;font-display:swap;src:url(nunito-800-cyr.woff2) format("woff2");unicode-range:U+400-45F,U+490-491,U+2116}

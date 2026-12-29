@@ -1,10 +1,10 @@
 // Plays both web builds in a real browser. Usage: node tools/build-web.mjs && node tools/test-web.cjs [part]
-// Parts: plain, crazy_games, playgama, trouble, layout. Without one, all five run side by side.
+// Parts: plain, crazy_games, playgama, trouble, layout, words. Without one, all run side by side.
 // The ad build runs the real Playgama Bridge. Only the game site's own script is a stand-in here,
 // because the real ones answer only on their own sites.
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
-const PARTS = ['plain', 'crazy_games', 'playgama', 'trouble', 'layout'], part = process.argv[2];
+const PARTS = ['plain', 'crazy_games', 'playgama', 'trouble', 'layout', 'words'], part = process.argv[2];
 if (!part) {
   const { execFile } = require('child_process');
   Promise.all(PARTS.map(p => new Promise(done => execFile(process.execPath, [__filename, p], (error, out, err) => { console.log(out + err); done(!error); }))))
@@ -26,7 +26,7 @@ const ok = (name, cond, extra = '') => { cond ? passed++ : failed++; console.log
 // ---- stand-ins for the sites' own scripts; window.__ad.mode picks how the next ad ends ----
 const CRAZY = `window.__log=[];window.__ad={mode:'watched',ms:300};
 window.CrazyGames={SDK:{init:async()=>{},environment:'crazygames',
- user:{isUserAccountAvailable:false,systemInfo:{countryCode:'US',device:{type:'desktop'}},getUser:async()=>null},
+ user:{isUserAccountAvailable:!!window.__country,systemInfo:{countryCode:window.__country||'US',device:{type:'desktop'}},getUser:async()=>null},
  data:{getItem:k=>{if(window.__failLoad)throw new Error('down');return localStorage.getItem('cg:'+k)},setItem:(k,v)=>localStorage.setItem('cg:'+k,v),removeItem:k=>localStorage.removeItem('cg:'+k)},
  banner:{requestResponsiveBanner:async()=>{},clearAllBanners(){}},
  ad:{requestAd(type,cb){__log.push('ad:'+type);const m=__ad.mode;if(m==='none')return setTimeout(()=>cb.adError({code:'unfilled'}),20);
@@ -36,7 +36,7 @@ window.CrazyGames={SDK:{init:async()=>{},environment:'crazygames',
 const PLAYGAMA = `window.__log=[];window.__ad={mode:'watched',ms:300};{let cb=()=>{};const cloud=()=>JSON.parse(localStorage.getItem('pg')||'{}');
 const run=type=>{__log.push('ad:'+type);const m=__ad.mode;if(m==='none')return setTimeout(()=>cb(type,'empty'),20);
  setTimeout(()=>{cb(type,'open');__log.push('open');setTimeout(()=>{if(type==='rewarded'&&m==='watched')cb(type,'rewarded');cb(type,'close');__log.push('done')},__ad.ms)},20)};
-window.PLAYGAMA_SDK={platformService:{getLanguage:()=>'en',isReady:Promise.resolve(),getIsPaymentsSupported:()=>false,getIsPlayerAuthorizationSupported:()=>false,getIsCloudSaveSupported:()=>true},
+window.PLAYGAMA_SDK={platformService:{getLanguage:()=>window.__lang||'en',isReady:Promise.resolve(),getIsPaymentsSupported:()=>false,getIsPlayerAuthorizationSupported:()=>false,getIsCloudSaveSupported:()=>true},
  advService:{subscribeToAdStateChanges(f){cb=f},showInterstitial(){run('interstitial')},showRewarded(){run('rewarded')},showAdvancedBanners:async()=>{},hideAdvancedBanners(){},checkAdBlock:async()=>false},
  userService:{getUser:async()=>({isAuthorized:false,id:'',name:'',photos:[]}),authorizeUser:async()=>{}},
  cloudSaveApi:{getState:async()=>cloud(),setItems:async d=>{localStorage.setItem('pg',JSON.stringify({...cloud(),...d}))}},
@@ -51,8 +51,8 @@ const MID = { cash:5e5, run:2e6, life:2e6, owned:[60,30,20,2,0,0,0,0], mgr:[true
   const base = `http://127.0.0.1:${server.address().port}`;
   const browser = await chromium.launch();
 
-  async function open(build, { site, w = 1280, h = 720, touch = false, store, block, silent, clock = false, init } = {}) {
-    const ctx = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: touch, isMobile: touch });
+  async function open(build, { site, w = 1280, h = 720, touch = false, store, block, silent, clock = false, init, locale = 'en-US' } = {}) {
+    const ctx = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: touch, isMobile: touch, locale });
     const page = await ctx.newPage(); const errors = [], outside = [];
     page.on('pageerror', e => errors.push(e.message));
     await ctx.route(u => !u.href.startsWith(base), route => {
@@ -66,8 +66,8 @@ const MID = { cash:5e5, run:2e6, life:2e6, owned:[60,30,20,2,0,0,0,0], mgr:[true
     });
     if (init) await page.addInitScript(init);
     if (store) await page.addInitScript(([k, v]) => { if (!sessionStorage.seeded) { sessionStorage.seeded = 1; localStorage.setItem(k, v); } }, store);
-    if (clock) { await page.clock.install(); // 20 frames a second is enough when minutes of play are fast-forwarded
-      await page.addInitScript(() => { window.requestAnimationFrame = f => setTimeout(() => f(performance.now()), 50); }); }
+    if (clock) { await page.clock.install(); // 5 frames a second are enough when minutes of play are fast-forwarded
+      await page.addInitScript(() => { window.requestAnimationFrame = f => setTimeout(() => f(performance.now()), 200); }); }
     await page.goto(`${base}/${build}/${site ? '?platform_id=' + site : ''}`);
     return { page, errors, outside, ctx };
   }
@@ -80,6 +80,24 @@ const MID = { cash:5e5, run:2e6, life:2e6, owned:[60,30,20,2,0,0,0,0], mgr:[true
   // On CrazyGames, Bridge itself rejects a promise with nothing in it for every guest and never catches it. Harmless,
   // and not ours. The same code of ours runs on Playgama, where nothing is ignored.
   const ours = (errors, site) => site === 'crazy_games' ? errors.filter(e => e !== 'undefined') : errors;
+
+  // Runs in the page: what doesn't fit on the tab that is open now
+  const misfits = t => {
+    const out = [], W = innerWidth, H = innerHeight, d = document.documentElement;
+    if (d.scrollHeight > H + 1 || d.scrollWidth > W + 1) out.push(`${t}: page scrolls ${d.scrollWidth}x${d.scrollHeight}`);
+    for (const e of document.querySelectorAll('.top b, .buy, .tabs button, .surge, .stat p, .hud .rate, .desc, .big')) {
+      const b = e.getBoundingClientRect(); if (!b.width) continue;
+      if (b.right > W + 1 || b.left < -1) out.push(`${t}: off screen: ${e.textContent.trim().slice(0, 30)}`);
+      // Measure the words, not the tab badge that hangs over the corner on purpose.
+      const words = document.createRange(); words.selectNodeContents(e.matches('.tabs button') ? e.firstChild : e); const r = words.getBoundingClientRect();
+      if (getComputedStyle(e).display !== 'inline' && (r.width > b.width + 1 || r.left < b.left - 1 || r.right > b.right + 1)) out.push(`${t}: cut off: ${e.textContent.trim().slice(0, 30)}`);
+    }
+    const list = document.querySelector('.panel>section:not([hidden])').getBoundingClientRect();
+    if (list.height < 150) out.push(`${t}: list only ${Math.round(list.height)}px high`);
+    const hud = document.querySelector('.hud').getBoundingClientRect(), st = document.querySelector('.stage').getBoundingClientRect();
+    if (hud.bottom > st.bottom + 1) out.push(`${t}: numbers spill out of the scene by ${Math.round(hud.bottom - st.bottom)}px`);
+    return out;
+  };
 
   if (part === 'plain') {
   console.log('\nPlain build');
@@ -123,62 +141,66 @@ const MID = { cash:5e5, run:2e6, life:2e6, owned:[60,30,20,2,0,0,0,0], mgr:[true
     console.log(`\nAd build on ${site}`);
     const seed = site === 'playgama' ? ['pg', JSON.stringify({ [KEY]: JSON.stringify(save({ ...MID, saved: Date.now() - 3600e3, cool: 9999 })) })]
       : ['cg:' + KEY, JSON.stringify(save({ ...MID, saved: Date.now() - 3600e3, cool: 9999 }))];
-    const { page: p, errors, outside } = await open('ads', { site, store: seed });
-    const log = () => p.evaluate(() => __log), mode = m => p.evaluate(x => { __ad.mode = x; }, m);
-    const cash = () => p.evaluate(() => document.getElementById('cash').textContent);
-    await p.waitForSelector('#modal:not([hidden])', { timeout: 15000 });
-    await p.waitForFunction(() => !document.querySelector('[class*=loading], #loading-overlay') || true);
-    ok('save comes back from the site', /Welcome back/.test(await text(p, '#sheet')));
-    ok('doubling is offered next to a plain Collect', /Collect/.test(await text(p, '#sheet')) && /Watch ad: ×2/.test(await text(p, '#sheet')));
-    const got = await text(p, '#sheet .num');
-    await p.waitForTimeout(1500);
-    await p.click('[data-act=double]'); await p.waitForFunction(() => __log.includes('open'));
-    const c1 = await cash(); await p.waitForTimeout(200); const c2 = await cash();
-    ok('game stands still during the ad', c1 === c2 && await vis(p, '#wait'), [c1, c2]);
-    ok('watching doubles the coins', await toast(p, 'Doubled: ' + got), got);
-    ok('the wait layer is gone', !(await vis(p, '#wait')));
-    await p.waitForTimeout(400);
-    ok('surge offers an ad while recharging', /Surge again/.test(await text(p, '#surge')) && /Watch ad/.test(await text(p, '#surge')));
-    if (site === 'playgama') {
-      await mode('skipped'); await p.click('#surge');
-      ok('closing the ad early gives nothing', await toast(p, 'Watch the ad to the end') && !/left/.test(await text(p, '#surge')), await text(p, '#surge'));
-    }
-    await mode('watched'); await p.click('#surge'); ok('a watched ad starts the surge', await toast(p, 'Tide surge!'));
-    await p.waitForTimeout(300); ok('surge is running', /left/.test(await text(p, '#surge')));
-    const l = await log();
-    ok('site is told when play starts and stops', site === 'crazy_games' ? l.includes('start') && l.includes('stop') : l.includes('ready'), l);
-    const twice = l.filter(x => x === 'start' || x === 'stop').some((x, i, a) => a[i - 1] === x); ok('never the same signal twice in a row', !twice, l);
-    ok('saved through the site, not directly', await p.evaluate(k => localStorage.getItem(k) === null, KEY));
-    ok('only the site script came from outside', outside.every(u => /sdk\.crazygames\.com|playgama\.com|googlesyndication/.test(u)), outside);
-    ok('no script errors', ours(errors, site).length === 0, errors);
-
-    // the offer disappears when the site has no ads
-    const b = await open('ads', { site, store: [seed[0], seed[1]] }); const q = b.page;
-    await q.waitForSelector('#modal:not([hidden])', { timeout: 15000 }); await q.waitForTimeout(1500);
-    await q.evaluate(() => { __ad.mode = 'none'; }); const before = await text(q, '#sheet .num');
-    await q.click('[data-act=double]'); ok('no ad available: says so', await toast(q, 'No ad right now'));
-    await q.waitForTimeout(500); ok('and stops offering for a while', /Next surge/.test(await text(q, '#surge')), await text(q, '#surge'));
-    ok('no script errors', ours(b.errors, site).length === 0, b.errors);
-
-    // breaks: only when moving on from a new place, and never in the first two minutes on Playgama
-    const c = await open('ads', { site, store: [seed[0], site === 'playgama'
-      ? JSON.stringify({ [KEY]: JSON.stringify(save({ ...MID, cash: 4e6, cool: 9999 })) }) : JSON.stringify(save({ ...MID, cash: 4e6, cool: 9999 }))], clock: true });
-    const r = c.page; for (let n = 0; n < 40 && !(await r.locator('#bizList .card').count()); n++) await r.clock.runFor(500);
-    await r.clock.runFor(130e3);
-    await r.evaluate(() => { __log.length = 0; });
-    await r.locator('#bizList [data-act=buy][data-i="4"]').click(); await r.clock.runFor(200);
-    ok('new place card first, no ad yet', /New: Sub dock/.test(await text(r, '#sheet')) && !(await r.evaluate(() => __log.some(x => x.startsWith('ad:')))));
-    await r.locator('[data-act=next]').click(); await r.clock.runFor(1500);
-    ok('one ad break when moving on', (await r.evaluate(() => __log.filter(x => x.startsWith('ad:')))).length === 1, await r.evaluate(() => __log));
-    ok('game continues after the break', !(await vis(r, '#wait')));
-    for (let n = 0; n < 5; n++) await r.clock.runFor(25e3);
-    ok('the crate drifts in after 4 minutes', await vis(r, '#crate'), await text(r, '#stage').catch(() => ''));
-    const label = await text(r, '#crateR'); await r.evaluate(() => { __ad.mode = 'watched'; });
-    await r.locator('#crate').click({ force: true }); await r.clock.runFor(1500);
-    ok('crate pays what it promised', (await r.locator('.toast').allInnerTexts()).some(t => t.includes(label.replace('Watch ad: +', ''))), [label, await r.locator('.toast').allInnerTexts()]);
-    ok('and leaves', !(await vis(r, '#crate')));
-    ok('no script errors', ours(c.errors, site).length === 0, c.errors);
-    await Promise.all([p, q, r].map(x => x.context().close()));
+    await Promise.all([async () => { // watching ads
+      const { page: p, errors, outside } = await open('ads', { site, store: seed });
+      const log = () => p.evaluate(() => __log), mode = m => p.evaluate(x => { __ad.mode = x; }, m);
+      const cash = () => p.evaluate(() => document.getElementById('cash').textContent);
+      await p.waitForSelector('#modal:not([hidden])', { timeout: 15000 });
+      ok('save comes back from the site', /Welcome back/.test(await text(p, '#sheet')));
+      ok('doubling is offered next to a plain Collect', /Collect/.test(await text(p, '#sheet')) && /Watch ad: ×2/.test(await text(p, '#sheet')));
+      const got = await text(p, '#sheet .num');
+      await p.waitForTimeout(1500);
+      await p.click('[data-act=double]'); await p.waitForFunction(() => __log.includes('open'));
+      const c1 = await cash(); await p.waitForTimeout(200); const c2 = await cash();
+      ok('game stands still during the ad', c1 === c2 && await vis(p, '#wait'), [c1, c2]);
+      ok('watching doubles the coins', await toast(p, 'Doubled: ' + got), got);
+      ok('the wait layer is gone', !(await vis(p, '#wait')));
+      await p.waitForTimeout(400);
+      ok('surge offers an ad while recharging', /Surge again/.test(await text(p, '#surge')) && /Watch ad/.test(await text(p, '#surge')));
+      if (site === 'playgama') {
+        await mode('skipped'); await p.click('#surge');
+        ok('closing the ad early gives nothing', await toast(p, 'Watch the ad to the end') && !/left/.test(await text(p, '#surge')), await text(p, '#surge'));
+      }
+      await mode('watched'); await p.click('#surge'); ok('a watched ad starts the surge', await toast(p, 'Tide surge!'));
+      await p.waitForTimeout(300); ok('surge is running', /left/.test(await text(p, '#surge')));
+      const l = await log();
+      ok('site is told when play starts and stops', site === 'crazy_games' ? l.includes('start') && l.includes('stop') : l.includes('ready'), l);
+      const twice = l.filter(x => x === 'start' || x === 'stop').some((x, i, a) => a[i - 1] === x); ok('never the same signal twice in a row', !twice, l);
+      ok('saved through the site, not directly', await p.evaluate(k => localStorage.getItem(k) === null, KEY));
+      ok('only the site script came from outside', outside.every(u => /sdk\.crazygames\.com|playgama\.com|googlesyndication/.test(u)), outside);
+      ok('no script errors', ours(errors, site).length === 0, errors);
+      await p.context().close();
+    }, async () => { // the offer disappears when the site has no ads
+      const b = await open('ads', { site, store: [seed[0], seed[1]] }); const q = b.page;
+      await q.waitForSelector('#modal:not([hidden])', { timeout: 15000 }); await q.waitForTimeout(1500);
+      await q.evaluate(() => { __ad.mode = 'none'; }); const before = await text(q, '#sheet .num');
+      await q.click('[data-act=double]'); ok('no ad available: says so', await toast(q, 'No ad right now'));
+      await q.waitForTimeout(500); ok('and stops offering for a while', /Next surge/.test(await text(q, '#surge')), await text(q, '#surge'));
+      ok('no script errors', ours(b.errors, site).length === 0, b.errors); await q.context().close();
+    }, async () => { // breaks: only when moving on from a new place, and never in the first two minutes on Playgama
+      const c = await open('ads', { site, store: [seed[0], site === 'playgama'
+        ? JSON.stringify({ [KEY]: JSON.stringify(save({ ...MID, cash: 4e6, cool: 9999 })) }) : JSON.stringify(save({ ...MID, cash: 4e6, cool: 9999 }))], clock: true });
+      const r = c.page; for (let n = 0; n < 40 && !(await r.locator('#bizList .card').count()); n++) await r.clock.runFor(500);
+      await r.clock.runFor(130e3);
+      await r.evaluate(() => { __log.length = 0; });
+      await r.locator('#bizList [data-act=buy][data-i="4"]').click(); await r.clock.runFor(200);
+      ok('new place card first, no ad yet', /New: Sub dock/.test(await text(r, '#sheet')) && !(await r.evaluate(() => __log.some(x => x.startsWith('ad:')))));
+      await r.locator('[data-act=next]').click(); await r.clock.runFor(1500);
+      ok('one ad break when moving on', (await r.evaluate(() => __log.filter(x => x.startsWith('ad:')))).length === 1, await r.evaluate(() => __log));
+      ok('game continues after the break', !(await vis(r, '#wait')));
+      for (let n = 0; n < 5; n++) await r.clock.runFor(25e3);
+      ok('the crate drifts in after 4 minutes', await vis(r, '#crate'), await text(r, '#stage').catch(() => ''));
+      const label = await text(r, '#crateR'); await r.evaluate(() => { __ad.mode = 'watched'; });
+      await r.locator('#crate').click({ force: true }); await r.clock.runFor(1500);
+      ok('crate pays what it promised', (await r.locator('.toast').allInnerTexts()).some(t => t.includes(label.replace('Watch ad: +', ''))), [label, await r.locator('.toast').allInnerTexts()]);
+      ok('and leaves', !(await vis(r, '#crate')));
+      ok('no script errors', ours(c.errors, site).length === 0, c.errors);
+      await r.context().close();
+    }, async () => { // the site's language wins, except on CrazyGames, where Bridge reports the player's country
+      const f = await open('ads', { site, locale: 'fr-FR', init: "window.__country='DE';window.__lang='tr'" });
+      await f.page.waitForSelector('#bizList .card', { timeout: 15000 }); const got = await f.page.evaluate(() => document.documentElement.lang);
+      ok("speaks the player's language", got === (site === 'crazy_games' ? 'fr' : 'tr'), got); await f.page.context().close();
+    }].map(run => run()));
   }
 
   if (part === 'trouble') {
@@ -214,26 +236,87 @@ const MID = { cash:5e5, run:2e6, life:2e6, owned:[60,30,20,2,0,0,0,0], mgr:[true
     const bad = [];
     for (const tab of ['biz', 'mgr', 'upg', 'tide']) {
       await p.click(`[data-tab=${tab}]`); await p.waitForTimeout(120);
-      bad.push(...await p.evaluate(t => {
-        const out = [], W = innerWidth, H = innerHeight, d = document.documentElement;
-        if (d.scrollHeight > H + 1 || d.scrollWidth > W + 1) out.push(`${t}: page scrolls ${d.scrollWidth}x${d.scrollHeight}`);
-        for (const e of document.querySelectorAll('.top b, .buy, .tabs button, .surge, .stat p, .hud .rate, .desc, .big')) {
-          const b = e.getBoundingClientRect(); if (!b.width) continue;
-          if (b.right > W + 1 || b.left < -1) out.push(`${t}: off screen: ${e.textContent.trim().slice(0, 30)}`);
-          // Measure the words, not the tab badge that hangs over the corner on purpose.
-          const words = document.createRange(); words.selectNodeContents(e.matches('.tabs button') ? e.firstChild : e); const r = words.getBoundingClientRect();
-          if (getComputedStyle(e).display !== 'inline' && (r.width > b.width + 1 || r.left < b.left - 1 || r.right > b.right + 1)) out.push(`${t}: cut off: ${e.textContent.trim().slice(0, 30)}`);
-        }
-        const list = document.querySelector('.panel>section:not([hidden])').getBoundingClientRect();
-        if (list.height < 150) out.push(`${t}: list only ${Math.round(list.height)}px high`);
-        const hud = document.querySelector('.hud').getBoundingClientRect(), st = document.querySelector('.stage').getBoundingClientRect();
-        if (hud.bottom > st.bottom + 1) out.push(`${t}: numbers spill out of the scene by ${Math.round(hud.bottom - st.bottom)}px`);
-        return out;
-      }, tab));
+      bad.push(...await p.evaluate(misfits, tab));
     }
     ok(`${w}x${h}`, bad.length === 0 && errors.length === 0, [...bad, ...errors].slice(0, 6));
     await p.context().close();
   }
+  }
+
+  // Every language: found by itself, complete, and nothing cut off on small and large screens
+  if (part === 'words') {
+    const ALL = { es: 'es-MX', pt: 'pt-BR', fr: 'fr-FR', de: 'de-DE', it: 'it-IT', pl: 'pl-PL', tr: 'tr-TR', ru: 'ru-RU', id: 'id-ID', ja: 'ja-JP', ko: 'ko-KR' };
+    console.log('\nLanguages');
+    // A site with ads that always play, so their labels are on screen too
+    const ADS = `window.Platform={ready:Promise.resolve(),load:async()=>JSON.parse(localStorage.getItem('${KEY}')),save(s){localStorage.setItem('${KEY}',JSON.stringify(s))},
+      canReward:()=>true,reward:async(s,open)=>{open();return 'watched'},breakAd:async()=>{},send(){},onPause(){},onSound(){},language:()=>''}`;
+    const SIZES = [[320, 568], [360, 640], [390, 844], [844, 390], [1280, 720]];
+    // Runs in the page: English that should have been translated, and words outside their box
+    const leftovers = async lang => {
+      const words = await (await fetch(`lang/${lang}.json`)).json(), out = [];
+      const whole = Object.keys(words).filter(k => words[k] !== k), parts = whole.filter(k => /\{/.test(k) && k.replace(/\{\d\}/g, '').replace(/[^a-z]/gi, '').length >= 8)
+        .map(k => new RegExp('^' + k.split(/\{\d\}/).map(x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('.+') + '$'));
+      const english = t => whole.includes(t) || parts.some(r => r.test(t));
+      const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      for (let n; n = walk.nextNode();) if (!n.parentElement.closest('script,select') && english(n.data.trim())) out.push('English: ' + n.data.trim());
+      for (const e of document.querySelectorAll('[aria-label],[data-tip]')) for (const a of ['aria-label', 'data-tip']) if (english(e.getAttribute(a) ?? '')) out.push('English: ' + e.getAttribute(a));
+      return out;
+    };
+    const spills = where => {
+      const out = [];
+      for (const e of document.querySelectorAll('.sheet, .sheet h3, .sheet .desc, .sheet button, .ach b, .toast, .crate, .crate b, .ms, .prog span, .modes button, .foot label, .foot button, .more, summary')) {
+        const b = e.getBoundingClientRect(); if (!b.width || !b.height) continue;
+        const r = document.createRange(); r.selectNodeContents(e); const w = r.getBoundingClientRect(), what = e.textContent.trim().slice(0, 40);
+        if (b.left < -1 || b.right > innerWidth + 1) out.push(`${where}: off screen: ${what}`);
+        if (w.left < b.left - 1 || w.right > b.right + 1) out.push(`${where}: cut off: ${what}`);
+        if (e.matches('.prog span') && w.height > b.height + 1) out.push(`${where}: two lines: ${what}`);
+      }
+      for (const e of document.querySelectorAll('.tabs button, .surge b, .modes button, .stat .num')) { // these must stay on one line
+        const b = e.getBoundingClientRect(); if (!b.width) continue; const r = document.createRange(); r.selectNodeContents(e.matches('.tabs button') ? e.firstChild : e);
+        if (r.getBoundingClientRect().height > parseFloat(getComputedStyle(e).fontSize) * 1.9) out.push(`${where}: two lines: ${e.textContent.trim()}`);
+      }
+      for (const e of document.querySelectorAll('.card')) if (e.getBoundingClientRect().height > 150) out.push(`${where}: card ${Math.round(e.getBoundingClientRect().height)}px high: ${e.textContent.trim().slice(0, 40)}`);
+      return out;
+    };
+    const check = async lang => {
+      // away for hours, a chest and an ad surge waiting, one place left to open, moonstones to claim
+      const rich = save({ ...MID, cash: 9e9, life: 9e11, run: 9e11, owned: [120, 60, 50, 40, 30, 20, 10, 0], mgr: [true, true, true, true, true, false, false, false], met: 6, chestAt: Date.now() - 24 * 3600e3, streak: 3, cool: 9999, upg: ['shell1', 'kelp1'], saved: Date.now() - 5 * 3600e3 });
+      const { page: p, errors } = await open('plain', { w: 320, h: 568, touch: true, locale: ALL[lang], init: ADS, store: [KEY, JSON.stringify(rich)] });
+      await p.waitForSelector('#modal:not([hidden])');
+      const bad = [], look = async where => { bad.push(...await p.evaluate(leftovers, lang), ...await p.evaluate(spills, where)); };
+      if (await p.evaluate(() => document.documentElement.lang) !== lang) bad.push('picked ' + await p.evaluate(() => document.documentElement.lang));
+      await look('welcome back'); await p.click('[data-act=close]');
+      await p.click('[data-act=chest]'); await look('chest'); await p.click('[data-act=double]'); await p.waitForTimeout(60); await look('doubled');
+      await p.click('[data-act=buy][data-i="7"]'); await look('new place'); await p.click('[data-act=next]');
+      await p.click('[data-act=ach]'); await look('achievements'); await p.click('[data-act=close]');
+      await p.click('[data-tab=mgr]'); await p.click('[data-act=hire]:not([disabled])'); await look('hired');
+      await p.click('[data-tab=upg]'); await p.click('[data-act=upg]:not([disabled])'); await look('upgrade bought'); await p.click('summary'); await look('owned upgrades');
+      await p.click('[data-tab=tide]'); await p.click('[data-act=wipe]'); await look('erase'); await p.click('[data-act=close]');
+      await p.click('#tideBtn'); await look('high tide'); await p.click('[data-act=close]');
+      for (const [w, h] of SIZES) {
+        await p.setViewportSize({ width: w, height: h });
+        for (const tab of ['biz', 'mgr', 'upg', 'tide']) { await p.click(`[data-tab=${tab}]`); await p.waitForTimeout(80); await look(`${w}x${h} ${tab}`); bad.push(...(await p.evaluate(misfits, tab)).map(x => `${w}x${h} ${x}`)); }
+      }
+      await p.click('#surge'); await look('surge');
+      await p.click('#tideBtn'); await p.click('[data-act=tideGo]'); await p.waitForTimeout(400); await look('after the tide');
+      const list = [...new Set(bad)]; ok(lang, !list.length && !errors.length, [...list, ...errors].slice(0, 12));
+      await p.context().close();
+    };
+    const queue = Object.keys(ALL); // four at a time
+    await Promise.all([1, 2, 3, 4].map(async () => { while (queue.length) await check(queue.shift()); }));
+    {
+      const { page: p, errors, ctx } = await open('plain', { locale: 'nl-NL', store: [KEY, JSON.stringify(save(MID))] });
+      await p.waitForSelector('#bizList .card'); const say = () => text(p, '#t-tide');
+      ok('a language the game lacks: English', await say() === 'High tide', await say());
+      await p.click('#t-tide'); await p.selectOption('#lang', 'de'); await p.waitForFunction(() => document.documentElement.lang === 'de');
+      ok('the menu switches everything', await say() === 'Flut' && /Algenfarm/.test(await p.locator('#bizList').textContent()), await say());
+      await p.reload(); await p.waitForSelector('#bizList .card', { state: 'attached' }); await p.waitForFunction(() => document.documentElement.lang === 'de');
+      ok('and the choice is remembered', await say() === 'Flut' && await p.locator('#lang').inputValue() === 'de');
+      await p.selectOption('#lang', 'en'); await p.waitForFunction(() => document.documentElement.lang === 'en'); ok('and back to English', await say() === 'High tide', await say());
+      await ctx.route('**/lang/*.json', r => r.abort()); await p.selectOption('#lang', 'fr'); await p.waitForTimeout(300);
+      ok('a language that does not load: stays playable in English', await say() === 'High tide' && await p.locator('#lang').inputValue() === 'en', await say());
+      ok('no script errors', errors.length === 0, errors);
+    }
   }
 
   await browser.close(); server.close();

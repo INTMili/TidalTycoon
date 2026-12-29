@@ -59,6 +59,8 @@
     breakAd: (spot, onOpen) => up && bridge.advertisement.isInterstitialSupported
       ? run(bridge.EVENT_NAME.INTERSTITIAL_STATE_CHANGED, ads => ads.showInterstitial(spot), onOpen) : Promise.resolve('none'),
     send(message) { if (up) Promise.resolve(bridge.platform.sendMessage(message)).catch(() => {}); },
+    // On CrazyGames, Bridge answers with the player's country instead of a language, so the browser decides there.
+    language: () => up && bridge.platform.id !== 'crazy_games' ? bridge.platform.language : '',
     onPause(to) { pauseTo = to; if (up && bridge.platform.isPaused) to(true); },
     onSound(to) { soundTo = to; if (up) to(bridge.platform.isAudioEnabled); },
   };

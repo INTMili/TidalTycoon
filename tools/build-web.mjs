@@ -24,7 +24,7 @@ function build(name, html, extra) {
   const dir = join(dist, name);
   mkdirSync(dir, { recursive: true });
   writeFileSync(join(dir, 'index.html'), html);
-  cpSync(join(web, 'fonts'), join(dir, 'fonts'), { recursive: true });
+  for (const folder of ['fonts', 'lang']) cpSync(join(web, folder), join(dir, folder), { recursive: true });
   cpSync(join(root, 'TidalTycoon/Sounds'), join(dir, 'sounds'), { recursive: true });
   for (const [from, to] of extra) cpSync(join(web, from), join(dir, to));
   const zip = join(dist, `tidal-tycoon-${name}.zip`);
@@ -32,6 +32,8 @@ function build(name, html, extra) {
   console.log(`dist/tidal-tycoon-${name}.zip  ${(readFileSync(zip).length / 1024).toFixed(0)} KB`);
 }
 
+// A language that misses a sentence stops the build instead of reaching players
+execFileSync(process.execPath, [join(root, 'tools/check-lang.mjs')], { stdio: ['ignore', 'ignore', 'inherit'] });
 if (existsSync(dist)) rmSync(dist, { recursive: true });
 build('plain', page, []);
 build('ads', swap(page, /<\/title>/, '</title>\n<script src="playgama-bridge.js"></script>\n<script src="platform.js"></script>'), [

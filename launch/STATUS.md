@@ -14,7 +14,8 @@ Read this first when you pick the work back up. Work happens on the branch `clau
 
 - The browser game fills any window from 320 px phones to 1920 × 1080, with sound, a mute button and a "next goal" card.
 - Two builds from one source: `ads` for game sites (Playgama Bridge 2.5.3) and `plain` without ads.
-- Tests in a real browser for saving, offline earnings, every way an ad can end, blocked site scripts, and 11 screen sizes. The game sites' own scripts are stand-ins in these tests, so the first upload to a real site still needs a look.
+- 12 languages: English, Spanish, Portuguese, French, German, Italian, Polish, Turkish, Russian, Indonesian, Japanese and Korean. The game follows the site or the browser, and there is a menu on the High tide tab. AI wrote the translations and no native speaker has checked them.
+- Tests in a real browser for saving, offline earnings, every way an ad can end, blocked site scripts, 11 screen sizes, and every language on 5 sizes. The game sites' own scripts are stand-ins in these tests, so the first upload to a real site still needs a look.
 - Covers, screenshots, two preview videos and the listing text.
 
 ## Waiting for the owner
@@ -27,7 +28,8 @@ Read this first when you pick the work back up. Work happens on the branch `clau
 
 ```
 node tools/build-web.mjs                 # dist/tidal-tycoon-ads.zip and dist/tidal-tycoon-plain.zip
-node tools/test-web.cjs                  # about a minute; five parts side by side
+node tools/test-web.cjs                  # under a minute; six parts side by side
+node tools/check-lang.mjs                # sentences that a language is missing (the build checks this too)
 node tools/make-covers.cjs               # launch/art
 node tools/make-media.cjs shots          # launch/screenshots
 node tools/make-media.cjs video-wide     # launch/video, not kept in git (video-tall makes the other one)
@@ -35,6 +37,5 @@ node tools/make-media.cjs video-wide     # launch/video, not kept in git (video-
 
 ## Ideas, best first
 
-1. Translations, because many players on these sites don't read English.
-2. More to do after the first high tide.
-3. Other sites: itch.io with the plain build, then Kongregate (70% share, but its ads are paused until some time in 2027).
+1. More to do after the first high tide.
+2. Other sites: itch.io with the plain build, then Kongregate (70% share, but its ads are paused until some time in 2027).

@@ -9,7 +9,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#05303f;--deep:#042431;--panel:#0a4557;--panel2:#0e5368;--line:#17677d;--ink:#eaf8f7;--soft:#a5d3d3;--aqua:#5fd4c4;--coral:#ff7a59;--coral2:#ff9b80;--onCoral:#2a0c04;--gold:#ffc83d}
+:root{color-scheme:dark;--bg:#05303f;--deep:#042431;--panel:#0a4557;--panel2:#0e5368;--line:#17677d;--ink:#eaf8f7;--soft:#a5d3d3;--aqua:#5fd4c4;--coral:#ff7a59;--coral2:#ff9b80;--onCoral:#2a0c04;--gold:#ffc83d;--round:Fredoka,Nunito,"Avenir Next Rounded","Arial Rounded MT Bold",system-ui,sans-serif}
+/* Fredoka has no letters for these, and half a word in another font looks broken */
+:root:lang(pl),:root:lang(tr),:root:lang(ru){--round:Nunito,system-ui,sans-serif}
 :root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;overflow:hidden;overscroll-behavior:none}
@@ -18,17 +20,19 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-
 button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 button:active:not(:disabled){filter:brightness(1.12)}
 .buy:active:not(:disabled),.big:active:not(:disabled),.alt:active{transform:scale(.95)}
-h1,h2,h3,.num{font-family:Fredoka,"Avenir Next Rounded","Arial Rounded MT Bold",system-ui,sans-serif;font-weight:600;line-height:1.05;margin:0}
+h1,h2,h3,.num{font-family:var(--round);font-weight:600;line-height:1.05;margin:0}
 p{margin:0}
+:is(h1,h2,h3,.num):is(:lang(pl),:lang(tr),:lang(ru)){font-weight:800}
+:lang(ko){word-break:keep-all}:lang(ja){word-break:auto-phrase}
 
 .app{height:100vh;height:100dvh;max-width:1240px;margin:0 auto;display:flex;flex-direction:column}
 .stage{position:relative;height:clamp(200px,28vh,300px);overflow:hidden;background:#0b6d85}
 .stage>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
 .stage::before{content:"";position:absolute;inset:0 0 auto;height:65%;background:linear-gradient(#042431e0,#04243100);z-index:1;pointer-events:none}
 .hud{position:absolute;z-index:2;top:0;left:0;right:0;padding:max(16px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) 0 max(18px,env(safe-area-inset-left))}
-.brand{font:700 15px/1 Fredoka,system-ui,sans-serif;color:var(--aqua)}
+.brand{font:700 15px/1 Fredoka,var(--round);color:var(--aqua)}
 .brandrow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:-10px 0 -10px}
-.trophy{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 4px 0 10px;color:var(--gold);font:700 15px Fredoka,sans-serif}
+.trophy{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 4px 0 10px;color:var(--gold);font:700 15px var(--round)}
 .trophy svg{width:20px;height:20px}
 .trophy svg.bounce{animation:bounce .6s cubic-bezier(.3,1.6,.5,1)}
 @keyframes bounce{0%{transform:scale(1)}35%{transform:scale(1.45) rotate(-10deg)}100%{transform:scale(1)}}
@@ -38,13 +42,13 @@ p{margin:0}
 .ach svg{width:40px;height:40px;padding:8px;border-radius:50%;background:#0a3a4a}
 .ach.on{color:var(--gold)}.ach.on svg{background:#3a3410}
 .ach b{color:var(--ink)}.ach:not(.on) b{color:var(--soft)}
-.ach span{font:700 15px Fredoka,sans-serif}.ach .left{font-size:13px;color:var(--soft)}
+.ach span{font:700 15px var(--round)}.ach .left{font-size:13px;color:var(--soft)}
 .cash{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:clamp(36px,9vw,50px)}
 .cash svg{width:.75em;height:.75em;flex:none}
 .rate{color:var(--soft);font-weight:700}
 .raterow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:6px}
 .surge{display:grid;text-align:left;line-height:1.15;padding:7px 14px;border-radius:22px;background:var(--gold);color:#2b1d00;min-height:44px;flex:none}
-.surge b{font:700 14px Fredoka,sans-serif}.surge span{font-size:12px;font-weight:800}
+.surge b{font:700 14px var(--round)}.surge span{font-size:12px;font-weight:800}
 .surge.on{background:var(--aqua);color:#032a33}
 .surge:disabled{cursor:default}
 .surge:disabled:not(.on){background:#042431d9;color:var(--soft)}
@@ -60,16 +64,16 @@ p{margin:0}
 .crate{position:absolute;z-index:2;left:50%;bottom:12px;display:flex;align-items:center;gap:10px;min-height:48px;padding:5px 16px 5px 8px;border-radius:24px;background:#042431e6;box-shadow:inset 0 0 0 2px var(--gold);text-align:left;line-height:1.15;white-space:nowrap;transform:translateX(-50%);animation:crate 3s ease-in-out infinite alternate}
 .crate[hidden]{display:none}
 .crate>svg{width:36px;height:36px;flex:none}
-.crate b{display:block;font:700 14px Fredoka,sans-serif}
+.crate b{display:block;font:700 14px var(--round)}
 .crate span{font-size:13px;font-weight:800;color:var(--gold)}
 @keyframes crate{to{transform:translate(-50%,-5px)}}
 .tile.coach{animation:coach 1.1s ease-in-out infinite}
-.tile.coach::after{content:"Tap!";position:absolute;top:-8px;right:-10px;padding:0 9px;border-radius:11px;background:var(--coral);color:var(--onCoral);font:700 14px/22px Fredoka,sans-serif}
+.tile.coach::after{content:attr(data-tip);white-space:nowrap;position:absolute;top:-8px;right:-10px;padding:0 9px;border-radius:11px;background:var(--coral);color:var(--onCoral);font:700 14px/22px var(--round)}
 @keyframes coach{50%{transform:scale(1.07)}}
 .tile.new{width:112px;height:112px;border-radius:28px}.tile.new svg{width:92px;height:92px}
 .withad{display:flex;align-items:center;justify-content:center;gap:8px}
 /* Covers the game while an ad loads, so a quick tap can't land on it */
-.wait{position:fixed;inset:0;z-index:40;display:grid;place-items:center;background:#021a23a0;font:600 20px Fredoka,sans-serif}
+.wait{position:fixed;inset:0;z-index:40;display:grid;place-items:center;background:#021a23a0;font:600 20px var(--round)}
 .wait[hidden]{display:none}
 .wait p{animation:waitin .2s .35s ease-out both}
 @keyframes waitin{from{opacity:0}}
@@ -93,9 +97,9 @@ p{margin:0}
 .card{display:grid;grid-template-columns:72px minmax(0,1fr) auto;align-items:center;gap:12px;padding:10px;border-radius:20px;background:var(--panel)}
 .tile{position:relative;width:72px;height:72px;border-radius:18px;background:radial-gradient(circle at 35% 30%,#1b8aa3,#0b5468 70%);display:grid;place-items:center}
 .tile svg{width:58px;height:58px}
-.tile .n{position:absolute;bottom:-6px;left:50%;transform:translateX(-50%);padding:0 8px;border-radius:9px;background:var(--deep);font:700 13px/20px Fredoka,sans-serif;white-space:nowrap}
+.tile .n{position:absolute;bottom:-6px;left:50%;transform:translateX(-50%);padding:0 8px;border-radius:9px;background:var(--deep);font:700 13px/20px var(--round);white-space:nowrap}
 .tile.idle{box-shadow:0 0 0 3px var(--gold)}
-.tile .pop{position:absolute;top:-6px;left:50%;transform:translateX(-50%);font:700 15px Fredoka,sans-serif;color:var(--gold);text-shadow:0 1px 2px #000a;white-space:nowrap;pointer-events:none;animation:float .9s ease-out forwards}
+.tile .pop{position:absolute;top:-6px;left:50%;transform:translateX(-50%);font:700 15px var(--round);color:var(--gold);text-shadow:0 1px 2px #000a;white-space:nowrap;pointer-events:none;animation:float .9s ease-out forwards}
 @keyframes float{to{transform:translate(-50%,-30px);opacity:0}}
 .tile.pop{animation:pop .25s ease-out}
 .tile .burst{position:absolute;inset:0;border-radius:50%;border:5px solid var(--gold);pointer-events:none;animation:burst .8s ease-out forwards}
@@ -112,14 +116,14 @@ p{margin:0}
 .mid{display:grid;gap:6px}
 .top{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
 .top b{font-weight:800;font-size:17px;line-height:1.2}
-.top span{font:600 15px Fredoka,sans-serif;color:var(--gold);white-space:nowrap}
+.top span{font:600 15px var(--round);color:var(--gold);white-space:nowrap}
 .prog{position:relative;height:22px;border-radius:11px;background:var(--deep);overflow:hidden}
 .prog i{position:absolute;inset:0 auto 0 0;width:0;background:linear-gradient(90deg,#3cb8b0,var(--aqua));border-radius:11px}
 .prog span{position:absolute;inset:0;display:flex;align-items:center;justify-content:flex-end;padding:0 10px;font-size:13px;font-weight:800;color:var(--ink);text-shadow:0 1px 3px #042431,0 0 2px #042431}
 .ms{font-size:13px;color:var(--soft);font-weight:700}
 .buy{min-width:92px;min-height:56px;padding:6px 10px;border-radius:16px;background:var(--coral);color:var(--onCoral);display:grid;justify-items:center;line-height:1.1}
 .buy small{font-size:13px;font-weight:800}
-.buy span{font:700 17px Fredoka,sans-serif}
+.buy span{font:700 17px var(--round)}
 .buy:disabled{background:var(--panel2);color:#7fb2b6;cursor:default}
 .buy.done{background:none;color:var(--aqua)}
 .desc{font-size:14px;color:var(--soft)}
@@ -139,16 +143,20 @@ details summary{cursor:pointer;color:var(--soft);font-weight:800;padding:14px 4p
 .goal .top p{font-size:13px;color:var(--soft);font-weight:700}
 .goal>p{font-size:15px;line-height:1.3}
 .goal>p span{color:var(--soft)}
-.big{min-height:56px;border-radius:18px;background:var(--gold);color:#2b1d00;font:700 19px Fredoka,sans-serif;padding:0 18px}
+.big{min-height:56px;border-radius:18px;background:var(--gold);color:#2b1d00;font:700 19px var(--round);padding:0 18px}
 .big:disabled{background:var(--panel2);color:#7fb2b6}
-.ghostbtn{min-height:44px;color:var(--soft);font-weight:800;text-decoration:underline;justify-self:center}
+.ghostbtn{min-height:44px;color:var(--soft);font-weight:800}
+button.ghostbtn{text-decoration:underline}
+.foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 16px}
+.foot label{display:flex;align-items:center;gap:8px}.foot svg{width:20px;height:20px;flex:none}
+.foot select{min-height:40px;padding:0 10px;border:0;border-radius:12px;background:var(--panel);color:var(--ink);font:800 16px Nunito,sans-serif}
 
 .toasts{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);display:grid;justify-items:center;gap:6px;z-index:20;width:min(92vw,420px);pointer-events:none}
-.toast{padding:8px 16px;border-radius:16px;background:#032733f2;border:2px solid var(--aqua);font-weight:800;font-size:15px;line-height:1.3;text-align:center;animation:tin .25s ease-out}
+.toast{padding:8px 16px;border-radius:16px;background:#032733f2;border:2px solid var(--aqua);font-weight:800;font-size:15px;line-height:1.3;text-align:center;text-wrap:balance;animation:tin .25s ease-out}
 @keyframes tin{from{transform:translateY(12px);opacity:0}}
 .modal{position:fixed;inset:0;z-index:30;display:grid;place-items:center;padding:20px;background:#021a23c0}
 .modal[hidden]{display:none}
-.sheet{width:min(100%,400px);max-height:100%;overflow-y:auto;padding:24px;border-radius:26px;background:var(--panel);display:grid;gap:14px;text-align:center;justify-items:center}
+.sheet{width:min(100%,400px);max-height:100%;overflow-y:auto;padding:24px;border-radius:26px;background:var(--panel);display:grid;gap:14px;text-align:center;text-wrap:balance;justify-items:center}
 .sheet h3{font-size:28px}
 .sheet .num{font-size:40px;color:var(--gold)}
 .sheet .row{display:flex;gap:10px;width:100%}
@@ -169,9 +177,10 @@ details summary{cursor:pointer;color:var(--soft);font-weight:800;padding:14px 4p
   .card{grid-template-columns:60px minmax(0,1fr) auto;gap:10px;padding:9px}
   .tile{width:60px;height:60px}.tile svg{width:48px;height:48px}
   .buy{min-width:80px;padding:6px 8px}
-  .top b{font-size:16px}.tabs button{font-size:14px}
+  .top{flex-wrap:wrap;gap:0 8px}.top b{font-size:16px;overflow-wrap:break-word}.tabs button{font-size:14px}
+  .sheet{padding:20px 18px}.ach{gap:10px}
 }
-@media (max-width:340px){.tabs button{font-size:13px}}
+@media (max-width:340px){.top b{font-size:15px}.tabs button{font-size:13px}.ach{grid-template-columns:32px minmax(0,1fr) auto}.ach svg{width:32px;height:32px;padding:6px}}
 /* Two columns on desktop and on phones held sideways */
 @media (min-width:900px),(min-width:600px) and (orientation:landscape){
   .app{--pad:clamp(14px,2.4vw,28px);--padY:clamp(12px,3vh,28px);display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);grid-template-rows:minmax(0,1fr);gap:var(--pad);padding:var(--padY) max(var(--pad),env(safe-area-inset-right)) var(--padY) max(var(--pad),env(safe-area-inset-left))}
@@ -207,6 +216,7 @@ details summary{cursor:pointer;color:var(--soft);font-weight:800;padding:14px 4p
   <symbol id="s-crate" viewBox="0 0 64 64"><ellipse cx="32" cy="57" rx="22" ry="3" fill="#00000033"/><rect x="10" y="16" width="44" height="40" rx="4" fill="#b9793a"/><path d="M10 36h44v16a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4z" fill="#9c6129"/><path d="M12 20l40 32M52 20 12 52" stroke="#7d4b1c" stroke-width="5"/><path d="M10 26v-6a4 4 0 0 1 4-4h36a4 4 0 0 1 4 4v6zM10 46h44v6a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4z" fill="#d79a55"/><circle cx="32" cy="36" r="8" fill="url(#coinG)"/></symbol>
   <symbol id="s-ad" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="4" fill="currentColor"/><path d="M10 8.5v7l6-3.5z" fill="#042431"/></symbol>
   <symbol id="s-sound" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="s-globe" viewBox="0 0 24 24"><path d="M3 12h18M12 3c-5 5-5 13 0 18M12 3c5 5 5 13 0 18" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
   <symbol id="s-mute" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16.5 9.5l5 5M21.5 9.5l-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
   <symbol id="s-moon" viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="#cfe9ff" opacity=".18"/><path d="M40 10a22 22 0 1 0 14 34A18 18 0 0 1 40 10z" fill="#e8f4ff"/><path d="M54 44A22 22 0 0 1 14 40a18 18 0 0 0 40 4z" fill="#b8d4ee"/><circle cx="26" cy="26" r="3" fill="#c9def2"/><circle cx="22" cy="38" r="2" fill="#c9def2"/></symbol>
 </svg>
@@ -244,7 +254,7 @@ details summary{cursor:pointer;color:var(--soft);font-weight:800;padding:14px 4p
       <div class="hud">
         <div class="brandrow"><p class="brand">Tidal Tycoon</p><div class="icons"><button class="trophy" data-act="ach" aria-label="Achievements"><svg aria-hidden="true"><use href="#s-trophy"/></svg><span id="trophyN">0/12</span></button><button class="iconbtn" id="mute" data-act="mute" aria-label="Sound"><svg aria-hidden="true"><use href="#s-sound"/></svg></button></div></div>
         <p class="cash num"><svg aria-hidden="true"><use href="#s-coin"/></svg><span id="cash">0</span></p>
-        <div class="raterow"><p class="rate"><b id="rate">0</b> per second</p><button class="surge" id="surge" data-act="surge"><b id="surgeT">Tide surge</b><span><svg class="adi" aria-hidden="true"><use href="#s-ad"/></svg> <span id="surgeD">×2 for 10 min</span></span></button></div>
+        <div class="raterow"><p class="rate"><b id="rate">0</b> per second</p><button class="surge" id="surge" data-act="surge"><b id="surgeT">Tide surge</b><span><svg class="adi" aria-hidden="true"><use href="#s-ad"/></svg> <span id="surgeD"></span></span></button></div>
       </div>
       <button class="crate" id="crate" data-act="crate" hidden><svg aria-hidden="true"><use href="#s-crate"/></svg><span><b>Drifting crate</b><svg class="adi" aria-hidden="true"><use href="#s-ad"/></svg> <span id="crateR">Watch ad</span></span></button>
     </div>
@@ -253,7 +263,7 @@ details summary{cursor:pointer;color:var(--soft);font-weight:800;padding:14px 4p
       <div class="stat"><p>Earned this tide</p><p class="num" id="sRun">0</p></div>
       <div class="stat"><p>Moonstone bonus</p><p class="num" id="sBonus">+0%</p></div>
       <div class="stat more2"><p>Earned all time</p><p class="num" id="sLife">0</p></div>
-      <div class="stat more2"><p>Managers hired</p><p class="num" id="sMgr">0 of 8</p></div>
+      <div class="stat more2"><p>Managers hired</p><p class="num" id="sMgr"></p></div>
     </div>
   </div>
 
@@ -295,7 +305,7 @@ details summary{cursor:pointer;color:var(--soft);font-weight:800;padding:14px 4p
       <div class="tide">
         <div class="moon">
           <svg aria-hidden="true"><use href="#s-moon"/></svg>
-          <div><p class="desc">Moonstones</p><h2 class="num" id="stones">0</h2><p class="desc" id="stoneBonus">Each one adds 2% to every profit.</p></div>
+          <div><p class="desc">Moonstones</p><h2 class="num" id="stones">0</h2><p class="desc" id="stoneBonus"></p></div>
         </div>
         <div class="stats">
           <div class="stat"><p>Ready to claim</p><p class="num" id="claim">0</p></div>
@@ -303,9 +313,10 @@ details summary{cursor:pointer;color:var(--soft);font-weight:800;padding:14px 4p
           <div class="stat"><p>Earned this tide</p><p class="num" id="runE">0</p></div>
           <div class="stat"><p>Earned all time</p><p class="num" id="lifeE">0</p></div>
         </div>
-        <p class="desc">The high tide washes away your cash, businesses, managers and upgrades. Moonstones stay, and you earn more of them the more you have ever earned. Next moonstone at <b id="nextStone">0</b> earned.</p>
-        <button class="big" id="tideBtn" data-act="tide">Ride the high tide</button>
-        <button class="ghostbtn" data-act="wipe">Erase all progress</button>
+        <p class="desc">The high tide washes away your cash, businesses, managers and upgrades. Moonstones stay, and you earn more of them the more you have ever earned.</p>
+        <p class="desc" id="nextStone"></p>
+        <button class="big" id="tideBtn" data-act="tide"></button>
+        <div class="foot"><label class="ghostbtn"><svg aria-hidden="true"><use href="#s-globe"/></svg><span>Language</span><select id="lang"></select></label><button class="ghostbtn" data-act="wipe">Erase all progress</button></div>
       </div>
     </section>
   </main>
@@ -341,8 +352,8 @@ const UPG_NAMES = {
   city: ['Coral towers','Bubble trams','Crystal dome'],
 };
 const UPG = [];
-[1e3,1e6,1e9].forEach((m,ti)=>BIZ.forEach((b,i)=>UPG.push({id:b.id+(ti+1), biz:i, mult:3, cost:b.cost*m*(ti+1), name:UPG_NAMES[b.id][ti], desc:`${b.name} profit ×3`})));
-[1e10,1e13,1e16,1e19].forEach((c,k)=>UPG.push({id:'all'+(k+1), biz:-1, mult:3, cost:c, name:TIDES[k], desc:'Every business ×3'}));
+[1e3,1e6,1e9].forEach((m,ti)=>BIZ.forEach((b,i)=>UPG.push({id:b.id+(ti+1), biz:i, mult:3, cost:b.cost*m*(ti+1), name:UPG_NAMES[b.id][ti]})));
+[1e10,1e13,1e16,1e19].forEach((c,k)=>UPG.push({id:'all'+(k+1), biz:-1, mult:3, cost:c, name:TIDES[k]}));
 UPG.sort((a,b)=>a.cost-b.cost);
 const STONE_UNIT = 1e9, STONE_BONUS = 0.02, OFFLINE_CAP = 8*3600, KEY = 'tidal-tycoon-v1';
 const SURGE_MULT = 2, SURGE_TIME = 10*60, SURGE_COOL = 4*3600;
@@ -382,6 +393,29 @@ const idleRate = ()=>BIZ.reduce((a,_,i)=>a+(S.mgr[i]&&S.owned[i]?rate(i):0),0);
 const baseIdle = ()=>idleRate()/surgeMult(); // managers only, without the surge
 const claimable = ()=>Math.max(0,stonesFor(S.life)-S.stones);
 
+// ---------- Languages ----------
+// The English text is the key: L`Buy ×${2}` looks up 'Buy ×{0}' in web/lang/<language>.json.
+// tools/check-lang.mjs finds every sentence and makes sure each language has it.
+const LANGS={en:'English',es:'Español',pt:'Português',fr:'Français',de:'Deutsch',it:'Italiano',pl:'Polski',tr:'Türkçe',ru:'Русский',id:'Bahasa Indonesia',ja:'日本語',ko:'한국어'};
+let lang='en', words={}; const fixed=[]; // the page's own text: [node, attribute or '', English]
+function L(text,...values){
+  const key=Array.isArray(text)?text.reduce((a,t,i)=>a+`{${i-1}}`+t):text;
+  return (words[key]??key).replace(/\{(\d)\}/g,(_,n)=>values[n]);
+}
+const low=t=>lang==='en'?t.toLowerCase():t; // a name inside an English sentence
+const stonesText=n=>n===1?L`1 moonstone`:L`${fmt(n)} moonstones`;
+const upgText=u=>u.biz<0?L`Every business ×${u.mult}`:L`${L(BIZ[u.biz].name)} profit ×${u.mult}`;
+async function speak(code){ // switches the language; English if a file doesn't load
+  let w={}; if(code!=='en') try{const r=await fetch(`lang/${code}.json`); if(!r.ok) throw 0; w=await r.json();}catch{code='en'}
+  lang=code; words=w; document.documentElement.lang=code;
+  if(!fixed.length){
+    const walk=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+    for(let n;n=walk.nextNode();) if(/[a-z]{2}/i.test(n.data)&&!n.parentElement.closest('script,svg,select,.brand')) fixed.push([n,'',n.data]);
+    for(const e of document.querySelectorAll('[aria-label]')) fixed.push([e,'aria-label',e.getAttribute('aria-label')]);
+  }
+  for(const [n,attr,en] of fixed){const t=en.trim(), to=en.replace(t,()=>L(t)); if(attr) n.setAttribute(attr,to); else n.data=to;}
+}
+
 // ---------- Formatting ----------
 const SUF=['','K','M','B','T','Qa','Qi','Sx','Sp','Oc','No','Dc'];
 // A percentage from a fraction; rounding first keeps 0.58*100 from showing as 57.
@@ -395,14 +429,16 @@ function fmt(n){
   return (v<9.995?v.toFixed(2):v<99.95?v.toFixed(1):v.toFixed(0))+s;
 }
 function fmtT(s){
-  if(s<10) return s.toFixed(1)+'s';
-  if(s<60) return Math.ceil(s)+'s';
-  if(s<3600) return Math.floor(s/60)+'m '+Math.floor(s%60)+'s';
-  return Math.floor(s/3600)+'h '+Math.floor(s%3600/60)+'m';
+  if(s<10) return L`${s.toFixed(1)}s`;
+  if(s<60) return L`${Math.ceil(s)}s`;
+  if(s<3600) return L`${Math.floor(s/60)}m ${Math.floor(s%60)}s`;
+  return L`${Math.floor(s/3600)}h ${Math.floor(s%3600/60)}m`;
 }
+// The same inside a sentence, where "8m 0s" would look odd
+const spanT=s=>s>=60&&s<3600&&s%60<1?L`${Math.floor(s/60)}m`:s>=3600&&s%3600<60?L`${Math.floor(s/3600)}h`:fmtT(s);
 
 // ---------- State ----------
-const fresh = ()=>({v:1,cash:0,run:0,life:0,stones:0,owned:[1,0,0,0,0,0,0,0],mgr:BIZ.map(()=>false),upg:[],prog:BIZ.map(()=>0),on:BIZ.map(()=>false),surge:0,cool:0,ach:[],surges:0,tides:0,chestAt:0,streak:0,mute:false,met:0,taps:0,mode:'1',tab:'biz',saved:Date.now()});
+const fresh = ()=>({v:1,cash:0,run:0,life:0,stones:0,owned:[1,0,0,0,0,0,0,0],mgr:BIZ.map(()=>false),upg:[],prog:BIZ.map(()=>0),on:BIZ.map(()=>false),surge:0,cool:0,ach:[],surges:0,tides:0,chestAt:0,streak:0,mute:false,met:0,taps:0,mode:'1',tab:'biz',lang:'',saved:Date.now()});
 function sane(d){
   const f=fresh();
   if(!d||d.v!==1) return f;
@@ -424,7 +460,7 @@ const Platform = window.Platform ?? {
   load: async()=>{try{return JSON.parse(localStorage.getItem(KEY))}catch{return null}},
   save: s=>{try{localStorage.setItem(KEY,JSON.stringify(s))}catch{}},
   canReward: ()=>false, reward: async()=>'none', breakAd: async()=>{},
-  send(){}, onPause(){}, onSound(){},
+  send(){}, onPause(){}, onSound(){}, language:()=>'',
 };
 function save(){if(!S) return; S.saved=Date.now(); Platform.save(S);}
 
@@ -473,8 +509,8 @@ async function watch(spot,give){
   if(!adsOn()) return;
   const result=await showAd('reward',spot);
   if(result==='watched'){adMiss=0; give(); save();}
-  else if(result==='skipped') toast('Watch the ad to the end to get the bonus');
-  else {adRest=performance.now()+(++adMiss>1?10:2)*60e3; toast('No ad right now. You lost nothing.');}
+  else if(result==='skipped') toast(L`Watch the ad to the end to get the bonus`);
+  else {adRest=performance.now()+(++adMiss>1?10:2)*60e3; toast(L`No ad right now. You lost nothing.`);}
 }
 const pauseAd=async spot=>{if(!adBusy) await showAd('breakAd',spot);}; // an ad at a natural pause
 
@@ -484,11 +520,11 @@ let crateIn=CRATE_FIRST;
 const crateReward=()=>Math.max(baseIdle()*CRATE_SECONDS,S.run*0.1,40);
 function drawCrate(){
   const show=crateIn<=0&&adsOn(); $('crate').hidden=!show;
-  if(show) setT($('crateR'),'Watch ad: +'+fmt(crateReward()));
+  if(show) setT($('crateR'),L`Watch ad: +${fmt(crateReward())}`);
 }
 function openCrate(){
   const x=crateReward();
-  watch('crate',()=>{crateIn=CRATE_EVERY; earn(x); Sound.play('milestone'); toast(`The crate held ${fmt(x)} coins`);});
+  watch('crate',()=>{crateIn=CRATE_EVERY; earn(x); Sound.play('milestone'); toast(L`The crate held ${fmt(x)} coins`);});
 }
 
 // Shows coins the player already has, and offers to double them with an ad.
@@ -496,12 +532,12 @@ let bonus={x:0,spot:''};
 function gotCard(art,title,text,x,spot,offer){
   bonus={x,spot};
   openModal(`${art}<h3 id="mTitle">${title}</h3><p class="desc">${text}</p><p class="num">+${fmt(x)}</p>`
-    +(offer&&adsOn()?`<div class="row"><button class="alt" data-act="close">Collect</button><button class="big withad" data-act="double">${adIcon}Watch ad: ×2</button></div>`
-      :`<button class="big" data-act="close" style="width:100%">Collect</button>`));
+    +(offer&&adsOn()?`<div class="row"><button class="alt" data-act="close">${L`Collect`}</button><button class="big withad" data-act="double">${adIcon}${L`Watch ad: ×2`}</button></div>`
+      :`<button class="big" data-act="close" style="width:100%">${L`Collect`}</button>`));
 }
 function double(){
   const {x,spot}=bonus; closeModal();
-  watch(spot,()=>{earn(x); Sound.play('milestone'); toast(`Doubled: +${fmt(x)} more`);});
+  watch(spot,()=>{earn(x); Sound.play('milestone'); toast(L`Doubled: +${fmt(x)} more`);});
 }
 
 // ---------- Simulation ----------
@@ -526,7 +562,7 @@ function unlock(){
   const got=ACH.filter(a=>!S.ach.includes(a.id)&&a.met(S));
   if(!got.length) return;
   S.ach.push(...got.map(a=>a.id));
-  toast(`Achievement: ${got[0].name}${got.length>1?` and ${got.length-1} more`:''} (${pct(got.length*ACH_BONUS)} profit)`);
+  toast(got.length>1?L`Achievement: ${L(got[0].name)} and ${got.length-1} more (${pct(got.length*ACH_BONUS)} profit)`:L`Achievement: ${L(got[0].name)} (${pct(ACH_BONUS)} profit)`);
   Sound.play('milestone'); Platform.send('player_got_achievement');
   drawTrophy();
   const t=document.querySelector('.trophy svg'); t.classList.remove('bounce'); void t.offsetWidth; t.classList.add('bounce');
@@ -536,14 +572,14 @@ const GOALS=['first-manager','first-surge','earn-1m','shells-100','open-all','fu
 function drawGoal(){
   const a=ACH.find(x=>x.id===GOALS.find(id=>!S.ach.includes(id))); $('goal').hidden=!a; if(!a) return;
   const [n,of]=a.now?a.now(S):[0,1];
-  setT($('goalN'),a.name); setT($('goalD'),a.detail); setT($('goalB'),pct(ACH_BONUS)+' profit');
+  setT($('goalN'),L(a.name)); setT($('goalD'),L(a.detail)); setT($('goalB'),L`${pct(ACH_BONUS)} profit`);
   setT($('goalP'),`${fmt(Math.min(n,of))} / ${fmt(of)}`); $('goalW').style.width=Math.min(100,n/of*100)+'%';
 }
 function drawTrophy(){ setT($('trophyN'), S.ach.length+'/'+ACH.length); }
 function showAch(){
-  openModal(`<h3 id="mTitle">Achievements</h3><p class="desc">${S.ach.length} of ${ACH.length} unlocked, ${pct(S.ach.length*ACH_BONUS)} profit kept through every tide.</p>
-  <div class="achs">${ACH.map(a=>{const on=S.ach.includes(a.id);return `<div class="ach ${on?'on':''}"><svg aria-hidden="true"><use href="#s-trophy"/></svg><div><b>${a.name}</b><p class="desc">${a.detail}</p></div>${on?`<span>${pct(ACH_BONUS)}</span>`:a.now?`<span class="left">${a.now(S).map(fmt).join(' / ')}</span>`:''}</div>`}).join('')}</div>
-  <button class="big" data-act="close" style="width:100%">Done</button>`);
+  openModal(`<h3 id="mTitle">${L`Achievements`}</h3><p class="desc">${L`${S.ach.length} of ${ACH.length} unlocked, ${pct(S.ach.length*ACH_BONUS)} profit kept through every tide.`}</p>
+  <div class="achs">${ACH.map(a=>{const on=S.ach.includes(a.id);return `<div class="ach ${on?'on':''}"><svg aria-hidden="true"><use href="#s-trophy"/></svg><div><b>${L(a.name)}</b><p class="desc">${L(a.detail)}</p></div>${on?`<span>${pct(ACH_BONUS)}</span>`:a.now?`<span class="left">${a.now(S).map(fmt).join(' / ')}</span>`:''}</div>`}).join('')}</div>
+  <button class="big" data-act="close" style="width:100%">${L`Done`}</button>`);
 }
 function chestIn(){ // seconds until the chest is ready; a clock that went backwards doesn't lock it
   if(!S.chestAt) return 0; const el=(Date.now()-S.chestAt)/1000;
@@ -558,24 +594,24 @@ function openChest(){
   const r=chestReward(), day=nextStreak();
   S.streak=day; S.chestAt=Date.now(); earn(r);
   Sound.play('milestone');
-  if(S.met>=2&&adsOn()) gotCard(`<div class="tile gift">${spr('gift')}</div>`,'Tide chest',day>1?`Day ${day} in a row. Tomorrow's is bigger.`:"Tomorrow's is bigger.",r,'chest',true);
-  else toast(`Tide chest: +${fmt(r)}${day>1?` (day ${day} streak)`:''}`);
+  if(S.met>=2&&adsOn()) gotCard(`<div class="tile gift">${spr('gift')}</div>`,L`Tide chest`,day>1?L`Day ${day} in a row. Tomorrow's is bigger.`:L`Tomorrow's is bigger.`,r,'chest',true);
+  else toast(day>1?L`Tide chest: +${fmt(r)} (day ${day} streak)`:L`Tide chest: +${fmt(r)}`);
   drawChest(); save();
 }
 function drawChest(){
   const ready=chestIn()<=0, day=nextStreak();
   $('chest').hidden=!ready; $('chestNext').hidden=ready;
   if(ready){
-    setT($('chestD'), day>1?`Day ${day} streak: ${pct(CHEST_BONUS*(day-1))} bonus`:'Open one every day for a growing bonus');
+    setT($('chestD'), day>1?L`Day ${day} streak: ${pct(CHEST_BONUS*(day-1))} bonus`:L`Open one every day for a growing bonus`);
     setT($('chestR'),'+'+fmt(chestReward()));
-  } else setT($('chestNext'),'Next tide chest in '+fmtT(chestIn()));
+  } else setT($('chestNext'),L`Next tide chest in ${fmtT(chestIn())}`);
 }
 function surgeClock(sec){S.surge=Math.max(0,S.surge-sec); S.cool=Math.max(0,S.cool-sec);}
 function startSurge(){
   if(S.surge>0||S.cool>0) return;
   S.surge=SURGE_TIME; S.cool=SURGE_COOL; S.surges++;
   Sound.play('surge');
-  toast(`Tide surge! Every profit ×${SURGE_MULT} for ${SURGE_TIME/60} minutes`);
+  toast(L`Tide surge! Every profit ×${SURGE_MULT} for ${SURGE_TIME/60} minutes`);
 }
 function tapSurge(){
   if(S.surge>0) return;
@@ -593,7 +629,7 @@ function away(sec, show){
   });
   earn(got);
   surgeClock(real);
-  if(show&&got>0&&sec>=30) gotCard('<svg width="72" height="72" aria-hidden="true"><use href="#s-coin"/></svg>','Welcome back',`Your managers kept the tide turning for ${fmtT(sec)}${sec>=OFFLINE_CAP?' (the most they can cover)':''}.`,got,'welcome_back',sec>=120);
+  if(show&&got>0&&sec>=30) gotCard('<svg width="72" height="72" aria-hidden="true"><use href="#s-coin"/></svg>',L`Welcome back`,sec>=OFFLINE_CAP?L`Your managers kept the tide turning for ${spanT(sec)} (the most they can cover).`:L`Your managers kept the tide turning for ${spanT(sec)}.`,got,'welcome_back',sec>=120);
 }
 
 // ---------- Actions ----------
@@ -614,10 +650,10 @@ function buy(i){
   const got=MILESTONES.filter(m=>before<m&&S.owned[i]>=m);
   if(!before){
     buildBiz();
-    if(i>S.met){S.met=i; opened(i);} else toast(`${BIZ[i].name} is open for business`);
+    if(i>S.met){S.met=i; opened(i);} else toast(L`${L(BIZ[i].name)} is open for business`);
   }
   if(got.length){
-    toast(`${BIZ[i].name} reached ${got.at(-1)}: profit ×${2**got.length}`);
+    toast(L`${L(BIZ[i].name)} reached ${got.at(-1)}: profit ×${2**got.length}`);
     const t=rows[i]?.tile; if(t){const e=document.createElement('span'); e.className='burst'; t.append(e); setTimeout(()=>e.remove(),800);}
   }
   Sound.play(got.length||!before?'milestone':'buy');
@@ -625,7 +661,7 @@ function buy(i){
 }
 function opened(i){ // the first time ever; after a high tide a short message is enough
   const b=BIZ[i];
-  openModal(`<div class="tile new">${spr(b.id)}</div><h3 id="mTitle">New: ${b.name}</h3><p class="desc">Earns ${fmt(cycleRev(i))} every ${fmtT(b.t)}. Hire ${b.boss} and it runs by itself, even while you're away.</p><button class="big" data-act="next" data-i="${i}" style="width:100%">Keep going</button>`);
+  openModal(`<div class="tile new">${spr(b.id)}</div><h3 id="mTitle">${L`New: ${L(b.name)}`}</h3><p class="desc">${L`Earns ${fmt(cycleRev(i))} every ${spanT(b.t)}. Hire ${L(b.boss)} and it runs by itself, even while you're away.`}</p><button class="big" data-act="next" data-i="${i}" style="width:100%">${L`Keep going`}</button>`);
 }
 function tap(i){
   if(!S.owned[i]||S.mgr[i]||S.on[i]) return;
@@ -638,7 +674,7 @@ function hire(i){
   S.cash-=BIZ[i].mgr; S.mgr[i]=true;
   if(S.on[i]) S.on[i]=false;
   Sound.play('hire');
-  toast(`${BIZ[i].boss} now runs your ${BIZ[i].name.toLowerCase()}`);
+  toast(L`${L(BIZ[i].boss)} now runs your ${low(L(BIZ[i].name))}`);
   refreshLists();
 }
 function upgrade(id){
@@ -646,26 +682,26 @@ function upgrade(id){
   if(!u||have.has(id)||S.cash<u.cost) return;
   S.cash-=u.cost; S.upg.push(id); have.add(id);
   Sound.play('buy');
-  toast(`${u.name}: ${u.desc.toLowerCase()}`);
+  toast(L`${L(u.name)}: ${low(upgText(u))}`);
   refreshLists();
 }
 function tide(){
   const c=claimable(); if(c<=0) return;
-  openModal(`<svg width="80" height="80" aria-hidden="true"><use href="#s-moon"/></svg><h3 id="mTitle">Ride the high tide?</h3><p class="desc">You'll start over with ${fmt(S.stones+c)} moonstones, for ${pct((S.stones+c)*STONE_BONUS)} profit on everything.</p><div class="row"><button class="alt" data-act="close">Not yet</button><button class="big" data-act="tideGo">Ride it</button></div>`);
+  openModal(`<svg width="80" height="80" aria-hidden="true"><use href="#s-moon"/></svg><h3 id="mTitle">${L`Ride the high tide?`}</h3><p class="desc">${L`You'll start over with ${stonesText(S.stones+c)}, for ${pct((S.stones+c)*STONE_BONUS)} profit on everything.`}</p><div class="row"><button class="alt" data-act="close">${L`Not yet`}</button><button class="big" data-act="tideGo">${L`Ride it`}</button></div>`);
 }
 async function tideGo(){
   closeModal(); await pauseAd('high_tide');
   const c=claimable(); if(c<=0) return;
-  const keep={stones:S.stones+c,life:S.life,mode:S.mode,surge:S.surge,cool:S.cool,ach:S.ach,surges:S.surges,tides:S.tides+1,chestAt:S.chestAt,streak:S.streak,mute:S.mute,met:S.met,taps:S.taps};
+  const keep={stones:S.stones+c,life:S.life,mode:S.mode,surge:S.surge,cool:S.cool,ach:S.ach,surges:S.surges,tides:S.tides+1,chestAt:S.chestAt,streak:S.streak,mute:S.mute,met:S.met,taps:S.taps,lang:S.lang};
   S=Object.assign(fresh(),keep); have=new Set();
   buildBiz(); refreshLists(); save(); Sound.play('tide');
-  toast(`The tide brought ${fmt(c)} moonstones`);
+  toast(L`The tide brought ${stonesText(c)}`);
   setTab('biz');
 }
 function wipe(){
-  openModal(`<h3 id="mTitle">Erase everything?</h3><p class="desc">This clears your cash, businesses and moonstones. It can't be undone.</p><div class="row"><button class="alt" data-act="close">Keep playing</button><button class="big" data-act="wipeGo" style="background:var(--coral)">Erase</button></div>`);
+  openModal(`<h3 id="mTitle">${L`Erase everything?`}</h3><p class="desc">${L`This clears your cash, businesses and moonstones. It can't be undone.`}</p><div class="row"><button class="alt" data-act="close">${L`Keep playing`}</button><button class="big" data-act="wipeGo" style="background:var(--coral)">${L`Erase`}</button></div>`);
 }
-function wipeGo(){S=Object.assign(fresh(),{mute:S.mute}); have=new Set(); closeModal(); buildBiz(); refreshLists(); save(); setTab('biz');}
+function wipeGo(){S=Object.assign(fresh(),{mute:S.mute,lang:S.lang}); have=new Set(); closeModal(); buildBiz(); refreshLists(); save(); setTab('biz');}
 
 // ---------- UI helpers ----------
 const $=id=>document.getElementById(id);
@@ -690,14 +726,14 @@ function buildBiz(){
   const n=visibleCount();
   $('bizList').innerHTML=BIZ.slice(0,n).map((b,i)=>`
     <div class="card" data-i="${i}">
-      <button class="tile" data-act="tap" data-i="${i}" aria-label="Run ${b.name}">${spr(b.id)}<span class="n num"></span></button>
+      <button class="tile" data-act="tap" data-i="${i}" data-tip="${L`Tap!`}" aria-label="${L`Run ${L(b.name)}`}">${spr(b.id)}<span class="n num"></span></button>
       <div class="mid">
-        <div class="top"><b>${b.name}</b><span></span></div>
+        <div class="top"><b>${L(b.name)}</b><span></span></div>
         <div class="prog"><i></i><span></span></div>
         <p class="ms"></p>
       </div>
       <button class="buy" data-act="buy" data-i="${i}"><small></small><span></span></button>
-    </div>`).join('')+(n<BIZ.length?`<p class="more">${BIZ.length-n} more businesses lie deeper</p>`:'');
+    </div>`).join('')+(n<BIZ.length?`<p class="more">${L`${BIZ.length-n} more businesses lie deeper`}</p>`:'');
   rows=[...$('bizList').querySelectorAll('.card')].map(c=>({tile:c.querySelector('.tile'),n:c.querySelector('.n'),rev:c.querySelector('.top span'),bar:c.querySelector('.prog i'),tl:c.querySelector('.prog span'),ms:c.querySelector('.ms'),buy:c.querySelector('.buy'),q:c.querySelector('.buy small'),c:c.querySelector('.buy span'),w:-1}));
   rows.forEach((r,i)=>{r.tile.classList.toggle('locked',!S.owned[i]);});
 }
@@ -710,16 +746,16 @@ function drawBiz(){
     if(!i) r.tile.classList.toggle('coach',S.taps<3&&!S.mgr[0]&&!S.on[0]);
     setT(r.rev, n?'+'+fmt(cycleRev(i)):'');
     let w=0,label;
-    if(!n) label='Not open yet';
+    if(!n) label=L`Not open yet`;
     else if(S.mgr[i]||S.on[i]){w=b.t<0.25?1:S.prog[i]/b.t; label=fmtT(Math.max(0,b.t-S.prog[i]));}
-    else label='Tap to run';
+    else label=L`Tap to run`;
     w=Math.round(Math.min(1,w)*1000)/10;
     if(r.w!==w){r.bar.style.width=w+'%'; r.w=w;}
     setT(r.tl,label);
     const m=nextMs(n);
-    setT(r.ms, m?`${n}/${m} for profit ×2`:'Every milestone reached');
+    setT(r.ms, m?L`${n}/${m} for profit ×2`:L`Every milestone reached`);
     const k=qty(i), c=costOf(i,n,k);
-    setT(r.q, n?'Buy ×'+k:'Open');
+    setT(r.q, n?L`Buy ×${k}`:L`Open`);
     setT(r.c, fmt(c));
     setD(r.buy, c>S.cash);
   });
@@ -729,32 +765,32 @@ function drawBiz(){
 function drawMgr(){
   $('mgrList').innerHTML=BIZ.map((b,i)=>{
     const owned=!!S.owned[i], hired=S.mgr[i];
-    const btn=hired?`<button class="buy done" disabled><span>Hired</span></button>`
-      :`<button class="buy" data-act="hire" data-i="${i}" ${!owned||S.cash<b.mgr?'disabled':''}><small>${owned?'Hire':'Open it first'}</small><span>${fmt(b.mgr)}</span></button>`;
-    return `<div class="card"><div class="tile ${owned?'':'locked'}">${spr(b.id)}</div><div class="mid"><div class="top"><b>${b.boss}</b></div><p class="desc">Runs your ${b.name.toLowerCase()} automatically</p></div>${btn}</div>`;
+    const btn=hired?`<button class="buy done" disabled><span>${L`Hired`}</span></button>`
+      :`<button class="buy" data-act="hire" data-i="${i}" ${!owned||S.cash<b.mgr?'disabled':''}><small>${owned?L`Hire`:L`Open it first`}</small><span>${fmt(b.mgr)}</span></button>`;
+    return `<div class="card"><div class="tile ${owned?'':'locked'}">${spr(b.id)}</div><div class="mid"><div class="top"><b>${L(b.boss)}</b></div><p class="desc">${L`Runs your ${low(L(b.name))} automatically`}</p></div>${btn}</div>`;
   }).join('');
 }
 function drawUpg(){
   const open=UPG.filter(u=>!have.has(u.id)), done=UPG.filter(u=>have.has(u.id));
   const card=u=>{const icon=u.biz<0?'moon':BIZ[u.biz].id; const ok=u.biz<0||S.owned[u.biz]>0;
-    const btn=have.has(u.id)?`<button class="buy done" disabled><span>Owned</span></button>`
-      :`<button class="buy" data-act="upg" data-id="${u.id}" ${S.cash<u.cost?'disabled':''}><small>Buy</small><span>${fmt(u.cost)}</span></button>`;
-    return `<div class="card"><div class="tile ${ok?'':'locked'}">${spr(icon)}</div><div class="mid"><div class="top"><b>${u.name}</b></div><p class="desc">${u.desc}</p></div>${btn}</div>`;};
+    const btn=have.has(u.id)?`<button class="buy done" disabled><span>${L`Owned`}</span></button>`
+      :`<button class="buy" data-act="upg" data-id="${u.id}" ${S.cash<u.cost?'disabled':''}><small>${L`Buy`}</small><span>${fmt(u.cost)}</span></button>`;
+    return `<div class="card"><div class="tile ${ok?'':'locked'}">${spr(icon)}</div><div class="mid"><div class="top"><b>${L(u.name)}</b></div><p class="desc">${upgText(u)}</p></div>${btn}</div>`;};
   $('upgList').innerHTML=open.slice(0,10).map(card).join('')
-    +(open.length>10?`<p class="more">${open.length-10} more upgrades further out</p>`:'')
-    +(done.length?`<details><summary>Owned upgrades (${done.length})</summary><div class="list">${done.map(card).join('')}</div></details>`:'');
+    +(open.length>10?`<p class="more">${L`${open.length-10} more upgrades further out`}</p>`:'')
+    +(done.length?`<details><summary>${L`Owned upgrades (${done.length})`}</summary><div class="list">${done.map(card).join('')}</div></details>`:'');
 }
 function drawTide(){
   const c=claimable();
   setT($('stones'),fmt(S.stones));
-  setT($('stoneBonus'),`${pct(S.stones*STONE_BONUS)} profit now. Each one adds 2%.`);
+  setT($('stoneBonus'),L`${pct(S.stones*STONE_BONUS)} profit now. Each one adds 2%.`);
   setT($('claim'),'+'+fmt(c));
   setT($('after'),pct((S.stones+c)*STONE_BONUS));
   setT($('runE'),fmt(S.run));
   setT($('lifeE'),fmt(S.life));
-  setT($('nextStone'),fmt(((stonesFor(S.life)+1)**2)*STONE_UNIT));
+  setT($('nextStone'),L`Next moonstone at ${fmt(((stonesFor(S.life)+1)**2)*STONE_UNIT)} earned.`);
   setD($('tideBtn'),c<=0);
-  setT($('tideBtn'),c>0?`Ride the high tide for ${fmt(c)} moonstones`:'Earn more to claim moonstones');
+  setT($('tideBtn'),c>0?L`Ride the high tide for ${stonesText(c)}`:L`Earn more to claim moonstones`);
 }
 let lastSig='';
 function refreshLists(){
@@ -777,12 +813,12 @@ function drawScene(){
 function drawSurge(){
   const b=$('surge'), on=S.surge>0, ready=!on&&S.cool<=0, ad=!on&&!ready&&adsOn();
   b.classList.toggle('on',on); b.classList.toggle('ad',ad); setD(b,!ready&&!ad);
-  setT($('surgeT'), on?`×${SURGE_MULT} surge`:ready?'Tide surge':ad?'Surge again':'Next surge');
-  setT($('surgeD'), on?fmtT(S.surge)+' left':ready?`×${SURGE_MULT} for ${SURGE_TIME/60} min`:ad?'Watch ad':fmtT(S.cool));
+  setT($('surgeT'), on?L`×${SURGE_MULT} surge`:ready?L`Tide surge`:ad?L`Surge again`:L`Next surge`);
+  setT($('surgeD'), on?L`${fmtT(S.surge)} left`:ready?L`×${SURGE_MULT} for ${SURGE_TIME/60} min`:ad?L`Watch ad`:fmtT(S.cool));
 }
 function drawMute(){
   $('mute').querySelector('use').setAttribute('href',S.mute?'#s-mute':'#s-sound');
-  $('mute').setAttribute('aria-label',S.mute?'Turn sound on':'Turn sound off');
+  $('mute').setAttribute('aria-label',S.mute?L`Turn sound on`:L`Turn sound off`);
 }
 
 // ---------- Loop ----------
@@ -798,7 +834,7 @@ function frame(now){
   slow+=dt; saveT+=dt;
   if(slow>0.25){slow=0; unlock(); drawChest(); refreshLists(); badges(); drawScene(); drawSurge(); drawCrate(); drawGoal(); if(S.tab==='tide')drawTide();
     setT($('sRun'),fmt(S.run)); setT($('sBonus'),pct(S.stones*STONE_BONUS));
-    setT($('sLife'),fmt(S.life)); setT($('sMgr'),S.mgr.filter(Boolean).length+' of '+BIZ.length);}
+    setT($('sLife'),fmt(S.life)); setT($('sMgr'),L`${S.mgr.filter(Boolean).length} of ${BIZ.length}`);}
   if(saveT>5){saveT=0; save();}
 }
 
@@ -822,15 +858,23 @@ addEventListener('pointerdown',()=>{if(!playing&&S){playing=true; Platform.send(
 addEventListener('pagehide',save);
 
 // ---------- Boot ----------
+// The player's choice first, then the site's language, then the browser's
+const pickLang=chosen=>[chosen,Platform.language(),...navigator.languages].map(c=>String(c||'').toLowerCase().split(/[-_]/)[0]).find(c=>LANGS[c])??'en';
 async function boot(d){
-  await Platform.ready;
+  await Platform.ready; await speak(pickLang());
   if(!(d&&d.v)) try{d=await Platform.load()}catch{ // never start over on top of a save we couldn't read
-    return openModal(`<h3 id="mTitle">Your save didn't load</h3><p class="desc">The site didn't answer. Your progress is still there, so try again in a moment.</p><button class="big" data-act="retry" style="width:100%">Try again</button>`,true);
+    return openModal(`<h3 id="mTitle">${L`Your save didn't load`}</h3><p class="desc">${L`The site didn't answer. Your progress is still there, so try again in a moment.`}</p><button class="big" data-act="retry" style="width:100%">${L`Try again`}</button>`,true);
   }
+  if(d?.lang&&d.lang!==lang) await speak(pickLang(d.lang));
   start(d);
 }
+$('lang').innerHTML=Object.entries(LANGS).map(([code,name])=>`<option value="${code}" lang="${code}">${name}</option>`).join('');
+$('lang').addEventListener('change',async e=>{
+  await speak(e.target.value); S.lang=lang; e.target.value=lang;
+  buildBiz(); lastSig=''; setTab(S.tab); drawChest(); drawSurge(); drawMute(); save();
+});
 function start(d){
-  S=sane(d);
+  S=sane(d); $('lang').value=lang;
   have=new Set(S.upg);
   for(const b of document.querySelectorAll('[data-mode]')) b.setAttribute('aria-pressed',String(b.dataset.mode===S.mode));
   const gone=(Date.now()-S.saved)/1000;

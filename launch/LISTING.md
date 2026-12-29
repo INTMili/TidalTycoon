@@ -27,6 +27,7 @@ When growth slows down, ride the high tide. It washes everything away except you
 - A tide surge that doubles every profit
 - A daily chest that grows with your streak
 - Plays on phones, tablets and computers
+- In 12 languages
 
 ## How to play
 
@@ -42,6 +43,7 @@ Mouse or touch. No keyboard needed.
 |---|---|
 | Category | Idle or Clicker. If neither exists: Casual, then Simulation |
 | Tags | idle, clicker, incremental, tycoon, management, underwater, ocean, casual, relaxing, 2D, singleplayer |
+| Languages | English, Spanish, Portuguese (Brazil), French, German, Italian, Polish, Turkish, Russian, Indonesian, Japanese, Korean |
 | Orientation | Portrait and landscape |
 | Devices | Phone, tablet, computer |
 | Age | Everyone. No violence, gambling, chat or purchases |

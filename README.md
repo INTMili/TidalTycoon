@@ -11,7 +11,7 @@ The repo holds two builds of the same game:
 | | What | Where |
 |---|---|---|
 | **iOS app** | Native SwiftUI app, iOS 17+ | `TidalTycoon.xcodeproj` |
-| **Web game** | The same game in one HTML file. It also builds into zips for game sites, with or without ads | `web/index.html` |
+| **Web game** | The same game in one HTML file, in 12 languages. It also builds into zips for game sites, with or without ads | `web/index.html` |
 
 ## Run it on your iPhone
 
@@ -66,10 +66,12 @@ Packages/TycoonCore/          Game rules as a Swift package, with no UI code
   Tests/                      Unit tests for all of the above
 web/index.html                Playable web version
 web/platform-playgama.js      Saving, pausing and ads on game sites, through Playgama Bridge
+web/lang/                     The web game's text in 11 more languages
 web/fonts/, web/vendor/       Fonts and Playgama Bridge, with their licences
 launch/                       Store listing, covers, screenshots and launch status
 tools/build-web.mjs           Makes the two zips for game sites and web hosts
 tools/test-web.cjs            Plays both builds in a real browser
+tools/check-lang.mjs          Finds sentences that a language is missing
 tools/make-covers.cjs         Draws the store covers
 tools/make-media.cjs          Takes the store screenshots and preview videos
 tools/sim.js                  Simulates a player to check pacing
@@ -87,7 +89,9 @@ tools/publish-screenshots.sh  Puts those screenshots on the screenshots branch (
 - `tidal-tycoon-ads.zip` is for Playgama, CrazyGames and other sites that Playgama Bridge supports. Ads are optional for the player: double the coins after a break or a daily chest, recharge the tide surge, or open a drifting crate.
 - `tidal-tycoon-plain.zip` has no ads and loads nothing from outside. Use it for itch.io or your own web host.
 
-Then run `node tools/test-web.cjs`. It needs [Playwright](https://playwright.dev) and takes about a minute. The listing text and pictures are in `launch/`, and `launch/STATUS.md` says what's done.
+Then run `node tools/test-web.cjs`. It needs [Playwright](https://playwright.dev) and takes under a minute. The listing text and pictures are in `launch/`, and `launch/STATUS.md` says what's done.
+
+**Translate the web game.** The English text in `web/index.html` is the key, and `web/lang/` holds one file per language. After you change a sentence, run `node tools/check-lang.mjs`. It lists what each language is missing, and the zips don't build until that's fixed. To add a language, copy a file in `web/lang/`, translate it, and add it to `LANGS` in `web/index.html`. The translations were written by AI, and no native speaker has checked them yet.
 
 **Run the tests.** In Terminal: `cd Packages/TycoonCore && swift test`. In Xcode, choose the `TycoonCore` scheme and press ⌘U.
 
@@ -99,7 +103,7 @@ Then run `node tools/test-web.cjs`. It needs [Playwright](https://playwright.dev
 
 **Take screenshots yourself.** Debug builds accept `-startTab managers` (or `upgrades`, `tide`) and `-openSheet achievements` (or `settings`) as launch arguments. Set them in Xcode under **Product ▸ Scheme ▸ Edit Scheme ▸ Run ▸ Arguments**. `tools/ci-screenshots.sh` shows how to seed a save and capture each screen, which is also a head start on App Store screenshots.
 
-**Play the web demo.** Open `web/index.html` in any browser. Progress saves in the browser.
+**Play the web demo.** Open `web/index.html` in any browser. Progress saves in the browser. Opened as a file it only speaks English; the other languages need a web server, such as `python3 -m http.server`.
 
 ## Ideas for what's next
 
