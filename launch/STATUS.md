@@ -1,0 +1,40 @@
+# Web launch status
+
+Read this first when you pick the work back up. Work happens on the branch `claude/web-launch`.
+
+**Goal:** put Tidal Tycoon on browser game sites, where ads earn a little money with no upkeep. Everything has to stay free of cost.
+
+## Ground rules
+
+- Spend nothing. Don't create accounts or accept terms in the owner's name.
+- Don't touch the owner's other games, and don't push to `main`.
+- The reward in the game comes only from a fully watched ad, and saying no to an ad never costs the player anything.
+
+## Done
+
+- The browser game fills any window from 320 px phones to 1920 × 1080, with sound, a mute button and a "next goal" card.
+- Two builds from one source: `ads` for game sites (Playgama Bridge 2.5.3) and `plain` without ads.
+- Tests in a real browser for saving, offline earnings, every way an ad can end, blocked site scripts, and 11 screen sizes. The game sites' own scripts are stand-ins in these tests, so the first upload to a real site still needs a look.
+- Covers, screenshots, two preview videos and the listing text.
+
+## Waiting for the owner
+
+1. A free account at developer.playgama.com.
+2. Playgama's connector added to Claude: `https://developer.playgama.com/api/mcp`. With it, Claude can upload the game and fill in the form.
+3. Pressing Submit in the Playgama console, and adding payout details. Payouts start at $100.
+
+## Rebuild everything
+
+```
+node tools/build-web.mjs                 # dist/tidal-tycoon-ads.zip and dist/tidal-tycoon-plain.zip
+node tools/test-web.cjs                  # about a minute; five parts side by side
+node tools/make-covers.cjs               # launch/art
+node tools/make-media.cjs shots          # launch/screenshots
+node tools/make-media.cjs video-wide     # launch/video, not kept in git (video-tall makes the other one)
+```
+
+## Ideas, best first
+
+1. Translations, because many players on these sites don't read English.
+2. More to do after the first high tide.
+3. Other sites: itch.io with the plain build, then Kongregate (70% share, but its ads are paused until some time in 2027).

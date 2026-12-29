@@ -16,6 +16,8 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Nunito,"Avenir Next",system-ui,sans-serif;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
 button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button:active:not(:disabled){filter:brightness(1.12)}
+.buy:active:not(:disabled),.big:active:not(:disabled),.alt:active{transform:scale(.95)}
 h1,h2,h3,.num{font-family:Fredoka,"Avenir Next Rounded","Arial Rounded MT Bold",system-ui,sans-serif;font-weight:600;line-height:1.05;margin:0}
 p{margin:0}
 
@@ -113,7 +115,7 @@ p{margin:0}
 .top span{font:600 15px Fredoka,sans-serif;color:var(--gold);white-space:nowrap}
 .prog{position:relative;height:22px;border-radius:11px;background:var(--deep);overflow:hidden}
 .prog i{position:absolute;inset:0 auto 0 0;width:0;background:linear-gradient(90deg,#3cb8b0,var(--aqua));border-radius:11px}
-.prog span{position:absolute;inset:0;display:flex;align-items:center;justify-content:flex-end;padding:0 10px;font-size:13px;font-weight:800;color:var(--ink)}
+.prog span{position:absolute;inset:0;display:flex;align-items:center;justify-content:flex-end;padding:0 10px;font-size:13px;font-weight:800;color:var(--ink);text-shadow:0 1px 3px #042431,0 0 2px #042431}
 .ms{font-size:13px;color:var(--soft);font-weight:700}
 .buy{min-width:92px;min-height:56px;padding:6px 10px;border-radius:16px;background:var(--coral);color:var(--onCoral);display:grid;justify-items:center;line-height:1.1}
 .buy small{font-size:13px;font-weight:800}
@@ -132,12 +134,17 @@ details summary{cursor:pointer;color:var(--soft);font-weight:800;padding:14px 4p
 .stat{padding:14px;border-radius:18px;background:var(--panel)}
 .stat p:first-child{font-size:13px;color:var(--soft);font-weight:700}
 .stat .num{font-size:24px;margin-top:4px}
+.goal{grid-column:1/-1;display:grid;gap:6px}
+.goal[hidden]{display:none}
+.goal .top p{font-size:13px;color:var(--soft);font-weight:700}
+.goal>p{font-size:15px;line-height:1.3}
+.goal>p span{color:var(--soft)}
 .big{min-height:56px;border-radius:18px;background:var(--gold);color:#2b1d00;font:700 19px Fredoka,sans-serif;padding:0 18px}
 .big:disabled{background:var(--panel2);color:#7fb2b6}
 .ghostbtn{min-height:44px;color:var(--soft);font-weight:800;text-decoration:underline;justify-self:center}
 
-.toasts{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);display:grid;gap:8px;z-index:20;width:min(92vw,420px);pointer-events:none}
-.toast{padding:12px 16px;border-radius:16px;background:#032733f2;border:2px solid var(--aqua);font-weight:800;text-align:center;animation:tin .25s ease-out}
+.toasts{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);display:grid;justify-items:center;gap:6px;z-index:20;width:min(92vw,420px);pointer-events:none}
+.toast{padding:8px 16px;border-radius:16px;background:#032733f2;border:2px solid var(--aqua);font-weight:800;font-size:15px;line-height:1.3;text-align:center;animation:tin .25s ease-out}
 @keyframes tin{from{transform:translateY(12px);opacity:0}}
 .modal{position:fixed;inset:0;z-index:30;display:grid;place-items:center;padding:20px;background:#021a23c0}
 .modal[hidden]{display:none}
@@ -175,6 +182,7 @@ details summary{cursor:pointer;color:var(--soft);font-weight:800;padding:14px 4p
   .panel>section{padding-right:6px;margin-right:-6px}
   .tabs{padding:0 0 12px}
 }
+@media (max-height:639px){.side .more2{display:none}}
 @media (min-width:600px) and (max-height:479px){.side{display:none}.stage{flex:1;aspect-ratio:auto}.stat{padding:10px 14px}}
 </style>
 </head>
@@ -221,8 +229,8 @@ details summary{cursor:pointer;color:var(--soft);font-weight:800;padding:14px 4p
           <use class="spr" data-s="1" href="#s-kelp" x="26" y="122" width="80" height="80"/>
           <use class="spr" data-s="0" href="#s-shell" x="88" y="176" width="38" height="38"/>
           <use class="spr" data-s="2" href="#s-pearl" x="174" y="176" width="46" height="46"/>
-          <g class="bob"><use class="spr" data-s="3" href="#s-reef" x="168" y="96" width="46" height="46"/></g>
-          <g class="bob" style="animation-delay:-2s"><use class="spr" data-s="4" href="#s-sub" x="248" y="42" width="72" height="72"/></g>
+          <g class="bob"><use class="spr" data-s="3" href="#s-reef" x="140" y="106" width="46" height="46"/></g>
+          <g class="bob" style="animation-delay:-2s"><use class="spr" data-s="4" href="#s-sub" x="180" y="38" width="72" height="72"/></g>
           <g class="bob" style="animation-delay:-1s"><use class="spr" data-s="6" href="#s-glow" x="268" y="122" width="50" height="50"/></g>
         </g>
         <g fill="none" stroke="#d8fbff" stroke-width="1.2" opacity=".55">
@@ -241,10 +249,11 @@ details summary{cursor:pointer;color:var(--soft);font-weight:800;padding:14px 4p
       <button class="crate" id="crate" data-act="crate" hidden><svg aria-hidden="true"><use href="#s-crate"/></svg><span><b>Drifting crate</b><svg class="adi" aria-hidden="true"><use href="#s-ad"/></svg> <span id="crateR">Watch ad</span></span></button>
     </div>
     <div class="side">
+      <div class="stat goal" id="goal"><div class="top"><p>Next goal</p><span id="goalB"></span></div><p><b id="goalN"></b> <span id="goalD"></span></p><div class="prog"><i id="goalW"></i><span id="goalP"></span></div></div>
       <div class="stat"><p>Earned this tide</p><p class="num" id="sRun">0</p></div>
       <div class="stat"><p>Moonstone bonus</p><p class="num" id="sBonus">+0%</p></div>
-      <div class="stat"><p>Earned all time</p><p class="num" id="sLife">0</p></div>
-      <div class="stat"><p>Managers hired</p><p class="num" id="sMgr">0 of 8</p></div>
+      <div class="stat more2"><p>Earned all time</p><p class="num" id="sLife">0</p></div>
+      <div class="stat more2"><p>Managers hired</p><p class="num" id="sMgr">0 of 8</p></div>
     </div>
   </div>
 
@@ -522,6 +531,14 @@ function unlock(){
   drawTrophy();
   const t=document.querySelector('.trophy svg'); t.classList.remove('bounce'); void t.offsetWidth; t.classList.add('bounce');
 }
+// The next achievement to aim for, in the order most players reach them
+const GOALS=['first-manager','first-surge','earn-1m','shells-100','open-all','full-crew','earn-1b','first-tide','surges-10','earn-1t','stones-100','any-500'];
+function drawGoal(){
+  const a=ACH.find(x=>x.id===GOALS.find(id=>!S.ach.includes(id))); $('goal').hidden=!a; if(!a) return;
+  const [n,of]=a.now?a.now(S):[0,1];
+  setT($('goalN'),a.name); setT($('goalD'),a.detail); setT($('goalB'),pct(ACH_BONUS)+' profit');
+  setT($('goalP'),`${fmt(Math.min(n,of))} / ${fmt(of)}`); $('goalW').style.width=Math.min(100,n/of*100)+'%';
+}
 function drawTrophy(){ setT($('trophyN'), S.ach.length+'/'+ACH.length); }
 function showAch(){
   openModal(`<h3 id="mTitle">Achievements</h3><p class="desc">${S.ach.length} of ${ACH.length} unlocked, ${pct(S.ach.length*ACH_BONUS)} profit kept through every tide.</p>
@@ -594,16 +611,16 @@ function buy(i){
   if(c>S.cash) return;
   const before=S.owned[i];
   S.cash-=c; S.owned[i]+=k;
-  let hit=false;
+  const got=MILESTONES.filter(m=>before<m&&S.owned[i]>=m);
   if(!before){
     buildBiz();
     if(i>S.met){S.met=i; opened(i);} else toast(`${BIZ[i].name} is open for business`);
   }
-  for(const m of MILESTONES) if(before<m&&S.owned[i]>=m){
-    hit=true; toast(`${BIZ[i].name} reached ${m}: profit ×2`);
+  if(got.length){
+    toast(`${BIZ[i].name} reached ${got.at(-1)}: profit ×${2**got.length}`);
     const t=rows[i]?.tile; if(t){const e=document.createElement('span'); e.className='burst'; t.append(e); setTimeout(()=>e.remove(),800);}
   }
-  Sound.play(hit||!before?'milestone':'buy');
+  Sound.play(got.length||!before?'milestone':'buy');
   refreshLists();
 }
 function opened(i){ // the first time ever; after a high tide a short message is enough
@@ -654,7 +671,7 @@ function wipeGo(){S=Object.assign(fresh(),{mute:S.mute}); have=new Set(); closeM
 const $=id=>document.getElementById(id);
 const setT=(el,v)=>{if(el&&el.textContent!==v)el.textContent=v};
 const setD=(el,v)=>{if(el&&el.disabled!==v)el.disabled=v};
-function toast(msg){const t=document.createElement('div');t.className='toast';t.textContent=msg;$('toasts').append(t);setTimeout(()=>t.remove(),2600);while($('toasts').children.length>3)$('toasts').firstChild.remove();}
+function toast(msg){const t=document.createElement('div');t.className='toast';t.textContent=msg;$('toasts').append(t);setTimeout(()=>t.remove(),2600);while($('toasts').children.length>2)$('toasts').firstChild.remove();}
 let modalStays=false;
 function openModal(html,stay=false){modalStays=stay;$('sheet').innerHTML=html;$('modal').hidden=false;$('sheet').querySelector('button')?.focus();}
 function closeModal(){$('modal').hidden=true;}
@@ -779,7 +796,7 @@ function frame(now){
   setT($('rate'),fmt(idleRate()));
   if(S.tab==='biz'){ if(shown!==visibleCount()){shown=visibleCount(); buildBiz();} drawBiz(); }
   slow+=dt; saveT+=dt;
-  if(slow>0.25){slow=0; unlock(); drawChest(); refreshLists(); badges(); drawScene(); drawSurge(); drawCrate(); if(S.tab==='tide')drawTide();
+  if(slow>0.25){slow=0; unlock(); drawChest(); refreshLists(); badges(); drawScene(); drawSurge(); drawCrate(); drawGoal(); if(S.tab==='tide')drawTide();
     setT($('sRun'),fmt(S.run)); setT($('sBonus'),pct(S.stones*STONE_BONUS));
     setT($('sLife'),fmt(S.life)); setT($('sMgr'),S.mgr.filter(Boolean).length+' of '+BIZ.length);}
   if(saveT>5){saveT=0; save();}

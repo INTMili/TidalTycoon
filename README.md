@@ -11,7 +11,7 @@ The repo holds two builds of the same game:
 | | What | Where |
 |---|---|---|
 | **iOS app** | Native SwiftUI app, iOS 17+ | `TidalTycoon.xcodeproj` |
-| **Web demo** | The same game in one HTML file, for trying the gameplay and tuning numbers | `web/index.html` |
+| **Web game** | The same game in one HTML file. It also builds into zips for game sites, with or without ads | `web/index.html` |
 
 ## Run it on your iPhone
 
@@ -21,7 +21,7 @@ You need a Mac with **Xcode 16 or newer**.
 2. Pick an iPhone simulator in the toolbar and press **Run** (⌘R).
 3. To run on your own phone: select the **TidalTycoon** target, open **Signing & Capabilities**, choose your Team, and change the bundle identifier from `com.example.TidalTycoon` to something of your own, such as `com.yourname.tidaltycoon`. Then plug in the phone and run.
 
-> **What's been verified:** every push is built on a GitHub Mac (Xcode 26) by the CI workflow. It runs the 34 unit tests of the game rules, builds the app for the iPhone simulator, and takes screenshots of every screen. The web demo has been played through end to end in a headless browser. Nothing has been run on a physical iPhone yet, so sound, vibration and notifications are worth a check on your own phone.
+> **What's been verified:** every push is built on a GitHub Mac (Xcode 26) by the CI workflow. It runs the 34 unit tests of the game rules, builds the app for the iPhone simulator, and takes screenshots of every screen. The web game has been played through end to end in a headless browser. Nothing has been run on a physical iPhone yet, so sound, vibration and notifications are worth a check on your own phone.
 
 ## How the game plays
 
@@ -65,6 +65,13 @@ Packages/TycoonCore/          Game rules as a Swift package, with no UI code
     Format.swift              1.23K / 4.56M / … / aa, ab number formatting
   Tests/                      Unit tests for all of the above
 web/index.html                Playable web version
+web/platform-playgama.js      Saving, pausing and ads on game sites, through Playgama Bridge
+web/fonts/, web/vendor/       Fonts and Playgama Bridge, with their licences
+launch/                       Store listing, covers, screenshots and launch status
+tools/build-web.mjs           Makes the two zips for game sites and web hosts
+tools/test-web.cjs            Plays both builds in a real browser
+tools/make-covers.cjs         Draws the store covers
+tools/make-media.cjs          Takes the store screenshots and preview videos
 tools/sim.js                  Simulates a player to check pacing
 tools/render-assets.js        Re-renders the sprites and icon from the SVG art in web/index.html
 tools/make-sounds.py          Re-synthesizes the sound effects
@@ -74,6 +81,13 @@ tools/publish-screenshots.sh  Puts those screenshots on the screenshots branch (
 ```
 
 ## Common tasks
+
+**Publish the web game.** `node tools/build-web.mjs` makes two zips in `dist/`:
+
+- `tidal-tycoon-ads.zip` is for Playgama, CrazyGames and other sites that Playgama Bridge supports. Ads are optional for the player: double the coins after a break or a daily chest, recharge the tide surge, or open a drifting crate.
+- `tidal-tycoon-plain.zip` has no ads and loads nothing from outside. Use it for itch.io or your own web host.
+
+Then run `node tools/test-web.cjs`. It needs [Playwright](https://playwright.dev) and takes about a minute. The listing text and pictures are in `launch/`, and `launch/STATUS.md` says what's done.
 
 **Run the tests.** In Terminal: `cd Packages/TycoonCore && swift test`. In Xcode, choose the `TycoonCore` scheme and press ⌘U.
 
