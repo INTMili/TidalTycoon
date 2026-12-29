@@ -18,7 +18,7 @@ function swap(html, pattern, to) {
 let page = swap(source, /<link rel="preconnect"[^]*?rel="stylesheet">/, '<link href="fonts/fonts.css" rel="stylesheet">');
 page = swap(page, /<html lang="en">/, '<html lang="en" data-sounds="sounds/">');
 page = swap(page, /<meta name="claude:search" content="[^"]*">/,
-  '<meta name="description" content="An idle tycoon game under the sea. Start with one shell and grow it into a sunken city.">');
+  '$&\n<meta name="description" content="An idle tycoon game under the sea. Start with one shell and grow it into a sunken city.">');
 
 function build(name, html, extra) {
   const dir = join(dist, name);
