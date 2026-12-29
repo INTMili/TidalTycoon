@@ -240,6 +240,20 @@ const MID = { cash:5e5, run:2e6, life:2e6, owned:[60,30,20,2,0,0,0,0], mgr:[true
       await q.click('[data-act=double]'); ok('no ad available: says so', await toast(q, 'No ad right now'));
       await q.waitForTimeout(500); ok('and stops offering for a while', /Next surge/.test(await text(q, '#surge')), await text(q, '#surge'));
       ok('no script errors', ours(b.errors, site).length === 0, b.errors); await q.context().close();
+    }, async () => { // the tide's ad break is over before a gift appears, so nobody taps an ad by accident
+      const g = JSON.stringify(save({ ...MID, life: 2.6e11, run: 2.6e11, cool: 9999, tab: 'tide' })); // 16 moonstones: two gifts
+      const d = await open('ads', { site, store: [seed[0], site === 'playgama' ? JSON.stringify({ [KEY]: g }) : g], clock: true }), t = d.page;
+      for (let n = 0; n < 40 && !(await t.locator('#bizList .card').count()); n++) await t.clock.runFor(500);
+      await t.clock.runFor(130e3); await t.evaluate(() => { __log.length = 0; __ad.ms = 2000; });
+      const log = () => t.evaluate(() => __log.filter(x => /^ad:|^open$|^done$/.test(x)).join()), gift = () => vis(t, '#sheet .pick');
+      await t.locator('#tideBtn').click(); await t.locator('[data-act=tideGo]').click(); await t.clock.runFor(1000);
+      const [during, waiting, early, stones] = [await log(), await vis(t, '#wait'), await gift(), await text(t, '#stones')];
+      ok('no gift while the ad plays', /open$/.test(during) && waiting && !early, [during, waiting, early, stones]);
+      await t.clock.runFor(2500); ok('the gift comes after the ad', /done$/.test(await log()) && await gift() && !(await vis(t, '#wait')), await log());
+      await t.clock.runFor(60e3); ok('and no ad comes while choosing', (await log()).match(/ad:/g).length === 1 && await gift(), await log());
+      for (let n = 0; n < 2; n++) { await t.clock.runFor(1000); await t.locator('#sheet .pick button').first().click(); await t.clock.runFor(500); }
+      ok('both gifts picked, still one ad', !(await vis(t, '#modal')) && (await log()).match(/ad:/g).length === 1, await log());
+      ok('no script errors', ours(d.errors, site).length === 0, d.errors); await t.context().close();
     }, async () => { // breaks: only when moving on from a new place, and never in the first two minutes on Playgama
       const c = await open('ads', { site, store: [seed[0], site === 'playgama'
         ? JSON.stringify({ [KEY]: JSON.stringify(save({ ...MID, cash: 4e6, cool: 9999 })) }) : JSON.stringify(save({ ...MID, cash: 4e6, cool: 9999 }))], clock: true });

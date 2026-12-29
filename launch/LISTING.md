@@ -23,7 +23,7 @@ When growth slows down, ride the high tide. It washes everything away except you
 - 8 businesses, from a shell stall to a sunken city
 - 8 managers, from Pip the hermit crab to Mayor Tide the whale
 - 28 upgrades, 12 achievements and 15 different tide gifts
-- Up to 8 hours of earnings while you're away
+- 8 hours of earnings while you're away, or up to 16 with the right gifts
 - A tide surge that doubles every profit
 - Golden fish that pay whoever is quick enough to catch them
 - A daily chest that grows with your streak
