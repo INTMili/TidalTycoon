@@ -141,6 +141,44 @@ const MID = { cash:5e5, run:2e6, life:2e6, owned:[60,30,20,2,0,0,0,0], mgr:[true
   }
 
   if (part === 'plain') {
+    console.log('\nGifts from the tide');
+    const tideSave = o => [KEY, JSON.stringify(save({ ...MID, cool: 0, ...o }))], GIFT = '.pick button';
+    await Promise.all([async () => {
+      const { page: p, errors } = await open('plain', { store: tideSave({ life: 2.6e11, run: 2.6e11, tab: 'tide' }) }); // 16 moonstones: past 5 and 15
+      await p.waitForTimeout(400); ok('the tab says a gift is waiting', /pick a gift/.test(await text(p, '#giftCard')), await text(p, '#giftCard'));
+      await p.click('#tideBtn'); await p.click('[data-act=tideGo]'); await p.waitForSelector(GIFT);
+      const three = await p.locator(GIFT).evaluateAll(l => l.map(b => b.dataset.id)); ok('three different gifts to pick from', new Set(three).size === 3, three);
+      await p.keyboard.press('Escape'); await p.mouse.click(5, 5); ok('it waits until one is picked', await p.locator(GIFT).count() === 3 && await vis(p, '#modal'));
+      await p.reload(); await p.waitForSelector(GIFT); const again = await p.locator(GIFT).evaluateAll(l => l.map(b => b.dataset.id)); ok('a reload shows the same three', String(again) === String(three), [three, again]);
+      await p.waitForTimeout(450); // in the page: pick one, then tap the next card the moment it appears
+      const early = await p.evaluate(() => new Promise(done => { const old = document.querySelector('.pick'); old.querySelector('button').click();
+        const t = setInterval(() => { const now = document.querySelector('#modal:not([hidden]) .pick'); if (!now || now === old) return;
+          clearInterval(t); now.querySelector('button').click(); setTimeout(() => done(document.querySelectorAll('#modal:not([hidden]) .pick button').length), 50); }, 5); }));
+      ok('picking keeps it', JSON.stringify((await stored(p)).gifts) === `{"${three[0]}":1}`, (await stored(p)).gifts); ok('a tap in the first moment does not pick', early === 3, early);
+      await p.waitForTimeout(450); await p.locator(GIFT).nth(1).click(); await p.waitForTimeout(700);
+      ok('two gifts for passing two marks, then no more', !(await vis(p, '#modal')) && Object.values((await stored(p)).gifts).reduce((a, n) => a + n, 0) === 2, (await stored(p)).gifts);
+      await p.click('[data-tab=tide]'); ok('the tab lists them and the next mark', /Your gifts \(2\)/.test(await text(p, '#giftSum')) && /Next gift at 40/.test(await text(p, '#giftCard')), await text(p, '#giftCard'));
+      ok('no script errors', !errors.length, errors); await p.context().close();
+    }, async () => { // what each gift does
+      const gifts = { crew: 3, start: 2, watch: 4, waves: 2, calm: 4, chest: 1, love1: 2 }; // 18 levels don't matter: nothing is due below 5 moonstones
+      const { page: p, errors } = await open('plain', { store: tideSave({ gifts, stones: 0, life: 4e9, run: 4e9, chestAt: Date.now() - 24 * 3600e3, streak: 1, saved: Date.now() - 20 * 3600e3 }) });
+      await p.waitForSelector('#modal:not([hidden])'); ok('Long watch: 16 hours away', /16h \(the most/.test(await text(p, '#sheet')), await text(p, '#sheet')); await closeModal(p);
+      ok('Big waves: 20 minutes', /×2 for 20 min/.test(await text(p, '#surge')), await text(p, '#surge')); await p.click('#surge'); await p.waitForTimeout(400);
+      const s = await p.evaluate(() => { dispatchEvent(new Event('pagehide')); return JSON.parse(localStorage.getItem('tidal-tycoon-v1')); }); ok('Restless sea: ready after 2 hours', s.surge > 1190 && s.cool > 7100 && s.cool <= 7200, [s.surge, s.cool]);
+      await p.click('[data-tab=tide]'); await p.click('#tideBtn'); await p.click('[data-act=tideGo]'); await p.waitForTimeout(500); const t = await stored(p);
+      ok('Loyal crew and Head start: managers and stalls after a tide', String(t.mgr) === 'true,true,true,false,false,false,false,false' && t.owned[0] === 50 && t.owned[1] === 0, [t.mgr, t.owned]);
+      ok('no script errors', !errors.length, errors); await p.context().close();
+    }, async () => { // Favorite place and Deep chest against the same save without gifts
+      const see = async gifts => { const { page: p } = await open('plain', { store: tideSave({ gifts, chestAt: Date.now() - 24 * 3600e3, streak: 1 }) }); await p.waitForSelector('#bizList .card'); await p.waitForTimeout(300);
+        const r = [await text(p, '#bizList [data-i="1"] .top span'), await text(p, '#chestR')].map(x => parseFloat(x.slice(1))); await p.context().close(); return r; };
+      const [a, b, c] = [await see({}), await see({ love1: 2 }), await see({ chest: 1 })];
+      ok('Favorite place: ×4 at level 2', Math.abs(b[0] / a[0] - 4) < .02, [a, b]); ok('Deep chest: ×2 at level 1', Math.abs(c[1] / a[1] - 2) < .02, [a, c]);
+    }, async () => { // nonsense in the save
+      const { page: p, errors } = await open('plain', { store: tideSave({ stones: 3, gifts: { crew: 99, nope: 5, fish: 'x', chest: -1, watch: null }, offer: ['nope', 7] }) });
+      await p.waitForSelector('#bizList .card'); await p.waitForTimeout(500); await p.evaluate(() => dispatchEvent(new Event('pagehide'))); const s = await stored(p);
+      ok('a broken save is cleaned up', JSON.stringify(s.gifts) === '{"crew":8}' && !s.offer.length && !errors.length, [s.gifts, s.offer, errors]); await p.context().close();
+    }].map(run => run()));
+
     console.log('\nThe golden fish');
     await Promise.all([[320, 568, true], [390, 844, true], [844, 390, true], [800, 450], [1280, 720], [1920, 1080]].map(async ([w, h, touch]) => {
       const { page: p, errors } = await open('plain', { w, h, touch, clock: true, init: ADS, store: [KEY, JSON.stringify(save({ ...MID, cool: 9999 }))] });
@@ -323,7 +361,9 @@ const MID = { cash:5e5, run:2e6, life:2e6, owned:[60,30,20,2,0,0,0,0], mgr:[true
         for (const tab of ['biz', 'mgr', 'upg', 'tide']) { await p.click(`[data-tab=${tab}]`); await p.waitForTimeout(80); await look(`${w}x${h} ${tab}`); bad.push(...(await p.evaluate(misfits, tab)).map(x => `${w}x${h} ${x}`)); }
       }
       await p.click('#surge'); await look('surge');
-      await p.click('#tideBtn'); await p.click('[data-act=tideGo]'); await p.waitForTimeout(400); await look('after the tide');
+      await p.click('#tideBtn'); await p.click('[data-act=tideGo]'); await p.waitForSelector('.pick', { timeout: 5000 }); await look('gift'); await p.waitForTimeout(450);
+      for (let n = 0; n < 2; n++) { await p.locator('.pick button').first().click(); await p.waitForTimeout(700); } await look('after the tide');
+      await p.click('[data-tab=tide]'); await p.click('#giftSum'); await look('my gifts');
       const list = [...new Set(bad)]; ok(lang, !list.length && !errors.length, [...list, ...errors].slice(0, 12));
       await p.context().close();
     };

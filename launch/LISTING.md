@@ -18,11 +18,11 @@ Sell shells, hire sea creatures and grow a sunken city in this cozy idle tycoon 
 
 Start with a single shell stall and grow it into an undersea empire. Open kelp farms, pearl dives, reef tours, a sub dock and more. Hire a sea creature to run each one, and the coins keep coming in, even while you're away.
 
-When growth slows down, ride the high tide. It washes everything away except your moonstones, and each moonstone makes your next empire earn more.
+When growth slows down, ride the high tide. It washes everything away except your moonstones, and each moonstone makes your next empire earn more. Now and then the tide leaves a gift: pick one of three, and it's yours forever.
 
 - 8 businesses, from a shell stall to a sunken city
 - 8 managers, from Pip the hermit crab to Mayor Tide the whale
-- 28 upgrades and 12 achievements
+- 28 upgrades, 12 achievements and 15 different tide gifts
 - Up to 8 hours of earnings while you're away
 - A tide surge that doubles every profit
 - Golden fish that pay whoever is quick enough to catch them

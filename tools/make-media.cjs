@@ -19,7 +19,7 @@ const UP1 = ['shell1', 'kelp1', 'pearl1', 'reef1', 'sub1'], UP2 = [...UP1, 'lab1
 const MID = { cash: 3.42e6, run: 2.1e7, life: 2.1e7, owned: [104, 58, 41, 27, 12, 0, 0, 0], mgr: off(4), prog: [.4, 1.7, 3.1, 9, 21, 0, 0, 0], on: [false, false, false, false, true, false, false, false],
   upg: UP1.slice(0, 3), ach: ALL.slice(0, 3) };
 const LATE = { cash: 6.4e11, run: 7.7e12, life: 5.2e13, stones: 62, owned: [262, 184, 153, 126, 104, 71, 43, 14], mgr: off(8), prog: [.3, 1.2, 4, 8, 22, 61, 98, 300], on: off(0), upg: UP2,
-  ach: ALL, tides: 2, surges: 5, surge: 412, cool: 14000 };
+  ach: ALL, tides: 2, surges: 5, surge: 412, cool: 14000, fish: 9, gifts: { crew: 1, fish: 1, love2: 1 } };
 
 // ---- one page of the game, with time under our control ----
 async function game(browser, state, w, h, scale, touch) {
@@ -47,6 +47,7 @@ const SHOTS = [
   ['3-managers', { ...MID, mgr: off(2), tab: 'mgr' }],
   ['4-upgrades', { ...MID, cash: 9.1e7, tab: 'upg' }],
   ['5-high-tide', { ...LATE, tab: 'tide' }],
+  ['6-gift', { ...LATE, stones: 101, offer: ['crew', 'waves', 'love2'] }],
 ];
 async function shots(browser) {
   const dir = path.join(out, 'screenshots'); fs.mkdirSync(dir, { recursive: true });
@@ -74,8 +75,8 @@ const SCENES = [
     [[.5, '#surge'], [1.5, biz(0)], [1.8, biz(1)], [2.1, biz(2)]], { wide: [[0, 0, 1.5], [.4, 0, 1.03]], tall: [[1, 0, 1.3], [.5, 0, 1]] }],
   ['city', { ...LATE, surge: 0, cool: 9000, mode: 'max', cash: 9.4e12, owned: [262, 184, 153, 126, 104, 71, 43, 0] }, 3,
     [[.5, biz(7)], [1.2, biz(2)], [1.55, biz(4)], [1.9, biz(5)]], { wide: [[.5, .3, 1], [.5, .3, 1.07]], tall: [[.5, 0, 1], [.5, 0, 1.06]], scroll: 340 }],
-  ['tide', { ...LATE, surge: 0, cool: 9000, tab: 'tide', stones: 40, life: 9.1e13 }, 3,
-    [[.55, '#tideBtn'], [1.45, '[data-act=tideGo]']], { wide: [[.6, .2, 1.08], [.5, .3, 1]], tall: [[.5, .6, 1.05], [.5, .5, 1]] }],
+  ['tide', { ...LATE, surge: 0, cool: 9000, tab: 'tide', stones: 40, life: 9.1e13 }, 3.6,
+    [[.55, '#tideBtn'], [1.35, '[data-act=tideGo]']], { wide: [[.6, .2, 1.08], [.5, .3, 1]], tall: [[.5, .6, 1.05], [.5, .5, 1]] }],
 ];
 const FPS = 30, FADE = .3;
 const ease = t => t < .5 ? 2 * t * t : 1 - (2 - 2 * t) ** 2 / 2;

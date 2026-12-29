@@ -95,7 +95,7 @@ Then run `node tools/test-web.cjs`. It needs [Playwright](https://playwright.dev
 
 **Run the tests.** In Terminal: `cd Packages/TycoonCore && swift test`. In Xcode, choose the `TycoonCore` scheme and press ⌘U.
 
-**Change the balance.** Edit `Balance.swift`, and make the same change at the top of the script in `web/index.html` (achievements are the `ACH` list there). Then check the pacing with `node tools/sim.js`, which reads the numbers from the web demo.
+**Change the balance.** Edit `Balance.swift`, and make the same change at the top of the script in `web/index.html` (achievements are the `ACH` list there). Then check the pacing with `node tools/sim.js`, which reads the numbers from the web demo. The golden fish and the gifts from the tide (`GIFTS`) exist only in the web game.
 
 **Add a business.** Add a `BusinessSpec` to `Balance.businesses`. Draw a 64×64 `<symbol id="s-yourid">` in `web/index.html`, then run `node tools/render-assets.js && python3 tools/flatten-icon.py` (needs Node with Playwright, and Python with Pillow). Finally, give it a spot in `UnderseaScene.placements`. Existing saves pick up the new business automatically.
 

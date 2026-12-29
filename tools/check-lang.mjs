@@ -24,12 +24,13 @@ for (let i = code.indexOf('L`'); i >= 0; i = code.indexOf('L`', i + 2)) {
   }
   if (!code.slice(0, i).split('\n').at(-1).startsWith('//')) keys.add(key);
 }
-// 3. Names of businesses, managers, upgrades and achievements
-const data = new Function(code.slice(code.indexOf('const BIZ = ['), code.indexOf('// ---------- Economy')) + '\nreturn {BIZ,UPG,ACH,LANGS:null};')();
+// 3. Names of businesses, managers, upgrades, achievements and gifts
+const data = new Function(code.slice(code.indexOf('const BIZ = ['), code.indexOf('// ---------- Economy')) + '\nreturn {BIZ,UPG,ACH,GIFTS};')();
 const LANGS = new Function(code.match(/const LANGS=\{.*?\};/)[0] + 'return LANGS;')();
 for (const b of data.BIZ) keys.add(b.name).add(b.boss);
 for (const u of data.UPG) keys.add(u.name);
 for (const a of data.ACH) keys.add(a.name).add(a.detail);
+for (const g of data.GIFTS) keys.add(g.name);
 
 if (process.argv[2] === '--list') { console.log([...keys].join('\n')); process.exit(); }
 const holes = t => [...t.matchAll(/\{\d\}/g)].map(m => m[0]).sort().join('');

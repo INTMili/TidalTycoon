@@ -17,7 +17,7 @@
 html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Nunito,"Avenir Next",system-ui,sans-serif;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
-button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}#sheet:focus{outline:none}
 button:active:not(:disabled){filter:brightness(1.12)}
 .buy:active:not(:disabled),.big:active:not(:disabled),.alt:active{transform:scale(.95)}
 h1,h2,h3,.num{font-family:var(--round);font-weight:600;line-height:1.05;margin:0}
@@ -165,6 +165,10 @@ button.ghostbtn{text-decoration:underline}
 .sheet .num{font-size:40px;color:var(--gold)}
 .sheet .row{display:flex;gap:10px;width:100%}
 .sheet .row button{flex:1}
+.pick{display:grid;gap:10px;width:100%}
+.pick button{display:grid;grid-template-columns:48px minmax(0,1fr);gap:12px;align-items:center;min-height:76px;padding:10px 14px;border-radius:18px;background:var(--panel2);text-align:left}
+.pick svg{width:48px;height:48px}.pick b{display:block;line-height:1.2}.pick .desc{display:block;color:var(--ink);line-height:1.35}
+#giftList .card{grid-template-columns:72px minmax(0,1fr)}
 .sheet .alt{min-height:56px;border-radius:18px;background:var(--panel2);font-weight:800}
 
 .bub{animation:rise linear infinite}
@@ -181,6 +185,7 @@ button.ghostbtn{text-decoration:underline}
   .card{grid-template-columns:60px minmax(0,1fr) auto;gap:10px;padding:9px}
   .tile{width:60px;height:60px}.tile svg{width:48px;height:48px}
   .buy{min-width:80px;padding:6px 8px}
+  #giftList .card{grid-template-columns:60px minmax(0,1fr)}
   .top{flex-wrap:wrap;gap:0 8px}.top b{font-size:16px;overflow-wrap:break-word}.tabs button{font-size:14px}
   .sheet{padding:20px 18px}.ach{gap:10px}
 }
@@ -219,6 +224,7 @@ button.ghostbtn{text-decoration:underline}
   <symbol id="s-trophy" viewBox="0 0 64 64"><path d="M18 10h28v14a14 14 0 0 1-28 0z" fill="currentColor"/><path d="M18 14H8v4a10 10 0 0 0 10 10M46 14h10v4a10 10 0 0 1-10 10" fill="none" stroke="currentColor" stroke-width="4"/><path d="M28 37h8v9h-8z" fill="currentColor"/><rect x="19" y="46" width="26" height="8" rx="3" fill="currentColor"/></symbol>
   <symbol id="s-crate" viewBox="0 0 64 64"><ellipse cx="32" cy="57" rx="22" ry="3" fill="#00000033"/><rect x="10" y="16" width="44" height="40" rx="4" fill="#b9793a"/><path d="M10 36h44v16a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4z" fill="#9c6129"/><path d="M12 20l40 32M52 20 12 52" stroke="#7d4b1c" stroke-width="5"/><path d="M10 26v-6a4 4 0 0 1 4-4h36a4 4 0 0 1 4 4v6zM10 46h44v6a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4z" fill="#d79a55"/><circle cx="32" cy="36" r="8" fill="url(#coinG)"/></symbol>
   <symbol id="s-fish" viewBox="0 0 64 64"><path d="M19 32 4 19c4 9 4 17 0 26z" fill="#f2a515"/><path d="M27 20c3-9 14-11 19-5l-5 7z" fill="#f2a515"/><ellipse cx="37" cy="32" rx="22" ry="14" fill="url(#coinG)"/><path d="M16 35c5 8 13 11 21 11 10 0 18-5 21-12-9 6-31 8-42 1z" fill="#c7890a" opacity=".45"/><path d="M31 34c5 1 7 4 6 10-6 0-9-4-9-8z" fill="#d99a10"/><circle cx="49" cy="29" r="4.2" fill="#fff"/><circle cx="50" cy="29.5" r="2.3" fill="#10303d"/><path d="M24 25c4-4 9-5 14-5" stroke="#fff6cf" stroke-width="2.6" fill="none" stroke-linecap="round"/></symbol>
+  <symbol id="s-wave" viewBox="0 0 64 64"><ellipse cx="32" cy="57" rx="25" ry="3" fill="#00000033"/><path d="M4 55c9-3 11-15 15-25 5-12 16-20 27-17 9 3 14 11 13 19-5-6-13-6-17-1-5 7 0 18 18 24z" fill="#2fa9bd"/><path d="M4 55c10-3 14-17 19-27 5-9 14-14 23-13-10 3-16 10-16 20 0 9 4 16 13 20z" fill="#8fe9ea"/><path d="M44 13c7 0 12 5 14 11" stroke="#fff" stroke-width="3.4" fill="none" stroke-linecap="round"/><circle cx="53" cy="37" r="2.4" fill="#fff"/><circle cx="59" cy="42" r="1.8" fill="#fff"/></symbol>
   <symbol id="s-ad" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="4" fill="currentColor"/><path d="M10 8.5v7l6-3.5z" fill="#042431"/></symbol>
   <symbol id="s-sound" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
   <symbol id="s-globe" viewBox="0 0 24 24"><path d="M3 12h18M12 3c-5 5-5 13 0 18M12 3c5 5 5 13 0 18" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
@@ -313,6 +319,8 @@ button.ghostbtn{text-decoration:underline}
           <svg aria-hidden="true"><use href="#s-moon"/></svg>
           <div><p class="desc">Moonstones</p><h2 class="num" id="stones">0</h2><p class="desc" id="stoneBonus"></p></div>
         </div>
+        <div class="stat goal" id="giftCard"><div class="top"><p id="giftAt"></p></div><div class="prog"><i id="giftW"></i><span id="giftP"></span></div></div>
+        <button class="big" id="tideBtn" data-act="tide"></button>
         <div class="stats">
           <div class="stat"><p>Ready to claim</p><p class="num" id="claim">0</p></div>
           <div class="stat"><p>Bonus after the tide</p><p class="num" id="after">+0%</p></div>
@@ -321,7 +329,7 @@ button.ghostbtn{text-decoration:underline}
         </div>
         <p class="desc">The high tide washes away your cash, businesses, managers and upgrades. Moonstones stay, and you earn more of them the more you have ever earned.</p>
         <p class="desc" id="nextStone"></p>
-        <button class="big" id="tideBtn" data-act="tide"></button>
+        <details id="giftBox" hidden><summary id="giftSum"></summary><div class="list" id="giftList"></div></details>
         <div class="foot"><label class="ghostbtn"><svg aria-hidden="true"><use href="#s-globe"/></svg><span>Language</span><select id="lang"></select></label><button class="ghostbtn" data-act="wipe">Erase all progress</button></div>
       </div>
     </section>
@@ -330,7 +338,7 @@ button.ghostbtn{text-decoration:underline}
 
 <div class="toasts" id="toasts" aria-live="polite"></div>
 <div class="wait" id="wait" hidden><p>One moment…</p></div>
-<div class="modal" id="modal" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mTitle" id="sheet"></div></div>
+<div class="modal" id="modal" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mTitle" id="sheet" tabindex="-1"></div></div>
 
 <script>
 {
@@ -381,6 +389,19 @@ const ACH = [
   {id:'surges-10',    name:'Tide chaser',    detail:'Start 10 tide surges',   now:s=>[s.surges,10], met:s=>s.surges>=10},
   {id:'stones-100',   name:'Moon collector', detail:'Hold 100 moonstones',    now:s=>[s.stones,100], met:s=>s.stones>=100},
 ];
+// Only in the browser game: riding the tide past these moonstone counts brings a gift. The player picks one
+// of three, and it stays forever. text(n) says what level n does.
+const GIFT_AT = [5,15,40,100,250,600,1500,4000,1e4,2.5e4,6e4,1.5e5];
+const GIFTS = [
+  {id:'crew',  art:'reef',  max:8, name:'Loyal crew',   text:n=>L`Managers who stay after every tide: ${n}`},
+  {id:'start', art:'shell', max:4, name:'Head start',   text:n=>L`Every tide starts with ${25*n} shell stalls`},
+  {id:'watch', art:'moon',  max:4, name:'Long watch',   text:n=>L`Managers work up to ${spanT(offlineCap(n))} while you're away`},
+  {id:'waves', art:'wave',  max:4, name:'Big waves',    text:n=>L`Tide surges last ${spanT(surgeTime(n))}`},
+  {id:'calm',  art:'wave',  max:4, name:'Restless sea', text:n=>L`A tide surge is ready again after ${spanT(surgeCool(n))}`},
+  {id:'fish',  art:'fish',  max:4, name:'Lucky fish',   text:n=>L`Golden fish pay ×${n+1}`},
+  {id:'chest', art:'crate', max:4, name:'Deep chest',   text:n=>L`Daily tide chests pay ×${n+1}`},
+  ...BIZ.map((b,i)=>({id:'love'+i, art:b.id, max:3, name:'Favorite place', text:n=>L`${L(b.name)} profit ×${2**n}`})),
+];
 
 // ---------- Economy ----------
 const costOf = (i,n,k)=>{const b=BIZ[i]; return b.cost*b.g**n*(b.g**k-1)/(b.g-1);};
@@ -392,7 +413,11 @@ const stoneMult = ()=>1+STONE_BONUS*S.stones;
 let S, have = new Set();
 const surgeMult = ()=>S.surge>0?SURGE_MULT:1;
 const achMult = ()=>1+ACH_BONUS*(S.ach?S.ach.length:0);
-function mult(i){let m=msMult(S.owned[i])*stoneMult()*achMult()*surgeMult(); for(const u of UPG) if((u.biz===i||u.biz===-1)&&have.has(u.id)) m*=u.mult; return m;}
+const gift = id=>S.gifts?.[id]||0; // its level, 0 without it
+const offlineCap = (n=gift('watch'))=>OFFLINE_CAP+n*2*3600;
+const surgeTime = (n=gift('waves'))=>SURGE_TIME+n*5*60;
+const surgeCool = (n=gift('calm'))=>SURGE_COOL-n*30*60;
+function mult(i){let m=msMult(S.owned[i])*stoneMult()*achMult()*surgeMult()*2**gift('love'+i); for(const u of UPG) if((u.biz===i||u.biz===-1)&&have.has(u.id)) m*=u.mult; return m;}
 const cycleRev = i=>BIZ[i].rev*S.owned[i]*mult(i);
 const rate = i=>cycleRev(i)/BIZ[i].t;
 const idleRate = ()=>BIZ.reduce((a,_,i)=>a+(S.mgr[i]&&S.owned[i]?rate(i):0),0);
@@ -444,7 +469,7 @@ function fmtT(s){
 const spanT=s=>s>=60&&s<3600&&s%60<1?L`${Math.floor(s/60)}m`:s>=3600&&s%3600<60?L`${Math.floor(s/3600)}h`:fmtT(s);
 
 // ---------- State ----------
-const fresh = ()=>({v:1,cash:0,run:0,life:0,stones:0,owned:[1,0,0,0,0,0,0,0],mgr:BIZ.map(()=>false),upg:[],prog:BIZ.map(()=>0),on:BIZ.map(()=>false),surge:0,cool:0,ach:[],surges:0,tides:0,chestAt:0,streak:0,mute:false,met:0,taps:0,fish:0,mode:'1',tab:'biz',lang:'',saved:Date.now()});
+const fresh = ()=>({v:1,cash:0,run:0,life:0,stones:0,owned:[1,0,0,0,0,0,0,0],mgr:BIZ.map(()=>false),upg:[],prog:BIZ.map(()=>0),on:BIZ.map(()=>false),surge:0,cool:0,ach:[],surges:0,tides:0,chestAt:0,streak:0,mute:false,met:0,taps:0,fish:0,gifts:{},offer:[],mode:'1',tab:'biz',lang:'',saved:Date.now()});
 function sane(d){
   const f=fresh();
   if(!d||d.v!==1) return f;
@@ -452,6 +477,8 @@ function sane(d){
   for(const k of ['owned','mgr','prog','on']) f[k]=BIZ.map((_,i)=>d[k]?.[i]??fresh()[k][i]);
   f.upg=(Array.isArray(d.upg)?d.upg:[]).filter(id=>UPG.some(u=>u.id===id));
   f.ach=(Array.isArray(d.ach)?d.ach:[]).filter(id=>ACH.some(a=>a.id===id));
+  f.gifts={}; for(const g of GIFTS){const n=Math.min(g.max,Math.floor(d.gifts?.[g.id])); if(n>0) f.gifts[g.id]=n;}
+  f.offer=(Array.isArray(d.offer)?d.offer:[]).filter(id=>GIFTS.some(g=>g.id===id));
   // Older saves: don't introduce places the player already knows
   if(d.met===undefined) f.met=f.tides?BIZ.length:f.owned.reduce((a,n,i)=>n?i:a,0);
   if(d.taps===undefined&&f.life>0) f.taps=3;
@@ -551,7 +578,7 @@ function double(){
 // It keeps clear of the surge button and the crate, so a quick tap never opens an ad.
 const FISH_FIRST=40, FISH_EVERY=70, FISH_SPREAD=50, FISH_SWIM=10, FISH_SECONDS=30;
 let fishIn=FISH_FIRST, swimLeft=0, swim=null;
-const fishReward=()=>Math.max(baseIdle()*FISH_SECONDS,S.run*0.01,10);
+const fishReward=()=>Math.max(baseIdle()*FISH_SECONDS,S.run*0.01,10)*(1+gift('fish'));
 function sendFish(){
   const f=$('fish'), sea=f.parentElement, w=sea.clientWidth, back=Math.random()<.5;
   fishIn=FISH_EVERY+Math.random()*FISH_SPREAD; f.hidden=false;
@@ -619,7 +646,7 @@ function chestIn(){ // seconds until the chest is ready; a clock that went backw
 }
 const nextStreak=()=>!S.chestAt||(Date.now()-S.chestAt)/1000>CHEST_WINDOW?1:Math.min(S.streak+1,CHEST_MAX);
 function chestReward(){
-  return Math.max(baseIdle()*CHEST_SECONDS,CHEST_MIN)*(1+CHEST_BONUS*(nextStreak()-1));
+  return Math.max(baseIdle()*CHEST_SECONDS,CHEST_MIN)*(1+CHEST_BONUS*(nextStreak()-1))*(1+gift('chest'));
 }
 function openChest(){
   if(chestIn()>0) return;
@@ -641,9 +668,9 @@ function drawChest(){
 function surgeClock(sec){S.surge=Math.max(0,S.surge-sec); S.cool=Math.max(0,S.cool-sec);}
 function startSurge(){
   if(S.surge>0||S.cool>0) return;
-  S.surge=SURGE_TIME; S.cool=SURGE_COOL; S.surges++;
+  S.surge=surgeTime(); S.cool=surgeCool(); S.surges++;
   Sound.play('surge');
-  toast(L`Tide surge! Every profit ×${SURGE_MULT} for ${SURGE_TIME/60} minutes`);
+  toast(L`Tide surge! Every profit ×${SURGE_MULT} for ${surgeTime()/60} minutes`);
 }
 function tapSurge(){
   if(S.surge>0) return;
@@ -651,7 +678,7 @@ function tapSurge(){
 }
 function away(sec, show){
   const real=sec;
-  sec=Math.min(sec,OFFLINE_CAP);
+  const cap=offlineCap(); sec=Math.min(sec,cap);
   const surged=Math.min(S.surge,sec);
   let got=0;
   BIZ.forEach((b,i)=>{
@@ -661,7 +688,7 @@ function away(sec, show){
   });
   earn(got);
   surgeClock(real);
-  if(show&&got>0&&sec>=30) gotCard('<svg width="72" height="72" aria-hidden="true"><use href="#s-coin"/></svg>',L`Welcome back`,sec>=OFFLINE_CAP?L`Your managers kept the tide turning for ${spanT(sec)} (the most they can cover).`:L`Your managers kept the tide turning for ${spanT(sec)}.`,got,'welcome_back',sec>=120);
+  if(show&&got>0&&sec>=30) gotCard('<svg width="72" height="72" aria-hidden="true"><use href="#s-coin"/></svg>',L`Welcome back`,sec>=cap?L`Your managers kept the tide turning for ${spanT(sec)} (the most they can cover).`:L`Your managers kept the tide turning for ${spanT(sec)}.`,got,'welcome_back',sec>=120);
 }
 
 // ---------- Actions ----------
@@ -724,11 +751,31 @@ function tide(){
 async function tideGo(){
   closeModal(); await pauseAd('high_tide');
   const c=claimable(); if(c<=0) return;
-  const keep={stones:S.stones+c,life:S.life,mode:S.mode,surge:S.surge,cool:S.cool,ach:S.ach,surges:S.surges,tides:S.tides+1,chestAt:S.chestAt,streak:S.streak,mute:S.mute,met:S.met,taps:S.taps,fish:S.fish,lang:S.lang};
-  S=Object.assign(fresh(),keep); have=new Set();
+  const keep={stones:S.stones+c,life:S.life,mode:S.mode,surge:S.surge,cool:S.cool,ach:S.ach,surges:S.surges,tides:S.tides+1,chestAt:S.chestAt,streak:S.streak,mute:S.mute,met:S.met,taps:S.taps,fish:S.fish,gifts:S.gifts,lang:S.lang};
+  S=Object.assign(fresh(),keep); have=new Set(); useGifts();
   buildBiz(); refreshLists(); save(); Sound.play('tide');
   toast(L`The tide brought ${stonesText(c)}`);
   setTab('biz');
+}
+const giftsDue=()=>GIFT_AT.filter(n=>S.stones>=n).length-Object.values(S.gifts).reduce((a,n)=>a+n,0);
+const mix=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
+let giftSince=0;
+function openGift(){
+  if(!S.offer.length){ // kept in the save, so a reload shows the same three
+    const open=GIFTS.filter(g=>gift(g.id)<g.max), love=g=>g.id.startsWith('love');
+    S.offer=mix([...open.filter(g=>!love(g)),...mix(open.filter(g=>love(g)&&g.id.slice(4)<=S.met)).slice(0,1)]).slice(0,3).map(g=>g.id);
+  }
+  openModal(`<div class="tile gift">${spr('gift')}</div><h3 id="mTitle">${L`The tide left you a gift`}</h3><p class="desc">${L`Pick one. It stays forever.`}</p><div class="pick">${S.offer.map(id=>{const g=GIFTS.find(x=>x.id===id); return `<button data-act="pick" data-id="${id}">${spr(g.art)}<span><b>${L(g.name)}</b><span class="desc">${g.text(gift(id)+1)}</span></span></button>`}).join('')}</div>`,true);
+  giftSince=performance.now(); save();
+}
+function pick(id){
+  if(performance.now()-giftSince<400||giftsDue()<=0||!S.offer.includes(id)) return; // not by a tap meant for the game
+  S.gifts[id]=gift(id)+1; S.offer=[]; useGifts(); closeModal(); Sound.play('surge');
+  buildBiz(); lastSig=''; refreshLists(); drawGifts(); drawSurge(); save();
+}
+function useGifts(){ // what a gift changes at the start of a tide
+  for(let i=0;i<gift('crew');i++) S.mgr[i]=true;
+  S.owned[0]=Math.max(S.owned[0],25*gift('start'));
 }
 function wipe(){
   openModal(`<h3 id="mTitle">${L`Erase everything?`}</h3><p class="desc">${L`This clears your cash, businesses and moonstones. It can't be undone.`}</p><div class="row"><button class="alt" data-act="close">${L`Keep playing`}</button><button class="big" data-act="wipeGo" style="background:var(--coral)">${L`Erase`}</button></div>`);
@@ -741,13 +788,13 @@ const setT=(el,v)=>{if(el&&el.textContent!==v)el.textContent=v};
 const setD=(el,v)=>{if(el&&el.disabled!==v)el.disabled=v};
 function toast(msg){const t=document.createElement('div');t.className='toast';t.textContent=msg;$('toasts').append(t);setTimeout(()=>t.remove(),2600);while($('toasts').children.length>2)$('toasts').firstChild.remove();}
 let modalStays=false;
-function openModal(html,stay=false){modalStays=stay;$('sheet').innerHTML=html;$('modal').hidden=false;$('sheet').querySelector('button')?.focus();}
+function openModal(html,stay=false){modalStays=stay;$('sheet').innerHTML=html;$('modal').hidden=false;(stay?$('sheet'):$('sheet').querySelector('button'))?.focus();}
 function closeModal(){$('modal').hidden=true;}
 function setTab(t){
   S.tab=t;
   for(const b of document.querySelectorAll('[data-tab]')) b.setAttribute('aria-selected',String(b.dataset.tab===t));
   for(const p of ['biz','mgr','upg','tide']) $('p-'+p).hidden=p!==t;
-  refreshLists(); if(t==='tide') drawTide();
+  refreshLists(); if(t==='tide'){drawTide(); drawGifts();}
 }
 const spr=id=>`<svg aria-hidden="true"><use href="#s-${id}"/></svg>`;
 const visibleCount=()=>Math.min(BIZ.length,S.owned.reduce((a,n,i)=>n?i+1:a,0)+2);
@@ -821,8 +868,15 @@ function drawTide(){
   setT($('runE'),fmt(S.run));
   setT($('lifeE'),fmt(S.life));
   setT($('nextStone'),L`Next moonstone at ${fmt(((stonesFor(S.life)+1)**2)*STONE_UNIT)} earned.`);
+  const at=GIFT_AT.find(n=>S.stones<n), then=S.stones+c; $('giftCard').hidden=!at;
+  if(at){setT($('giftAt'),then>=at?L`Ride the high tide and pick a gift`:L`Next gift at ${fmt(at)} moonstones`); setT($('giftP'),`${fmt(Math.min(then,at))} / ${fmt(at)}`); $('giftW').style.width=Math.min(100,then/at*100)+'%';}
   setD($('tideBtn'),c<=0);
   setT($('tideBtn'),c>0?L`Ride the high tide for ${stonesText(c)}`:L`Earn more to claim moonstones`);
+}
+function drawGifts(){
+  const mine=GIFTS.filter(g=>gift(g.id)); $('giftBox').hidden=!mine.length;
+  setT($('giftSum'),L`Your gifts (${mine.reduce((a,g)=>a+gift(g.id),0)})`);
+  $('giftList').innerHTML=mine.map(g=>`<div class="card"><div class="tile">${spr(g.art)}</div><div class="mid"><div class="top"><b>${L(g.name)}</b></div><p class="desc">${g.text(gift(g.id))}</p></div></div>`).join('');
 }
 let lastSig='';
 function refreshLists(){
@@ -846,7 +900,7 @@ function drawSurge(){
   const b=$('surge'), on=S.surge>0, ready=!on&&S.cool<=0, ad=!on&&!ready&&adsOn();
   b.classList.toggle('on',on); b.classList.toggle('ad',ad); setD(b,!ready&&!ad);
   setT($('surgeT'), on?L`×${SURGE_MULT} surge`:ready?L`Tide surge`:ad?L`Surge again`:L`Next surge`);
-  setT($('surgeD'), on?L`${fmtT(S.surge)} left`:ready?L`×${SURGE_MULT} for ${SURGE_TIME/60} min`:ad?L`Watch ad`:fmtT(S.cool));
+  setT($('surgeD'), on?L`${fmtT(S.surge)} left`:ready?L`×${SURGE_MULT} for ${surgeTime()/60} min`:ad?L`Watch ad`:fmtT(S.cool));
 }
 function drawMute(){
   $('mute').querySelector('use').setAttribute('href',S.mute?'#s-mute':'#s-sound');
@@ -866,7 +920,7 @@ function frame(now){
   setT($('rate'),fmt(idleRate()));
   if(S.tab==='biz'){ if(shown!==visibleCount()){shown=visibleCount(); buildBiz();} drawBiz(); }
   slow+=dt; saveT+=dt;
-  if(slow>0.25){slow=0; unlock(); drawChest(); refreshLists(); badges(); drawScene(); drawSurge(); drawCrate(); drawGoal(); if(S.tab==='tide')drawTide();
+  if(slow>0.25){slow=0; unlock(); if(giftsDue()>0&&$('modal').hidden&&!adBusy) openGift(); drawChest(); refreshLists(); badges(); drawScene(); drawSurge(); drawCrate(); drawGoal(); if(S.tab==='tide')drawTide();
     setT($('sRun'),fmt(S.run)); setT($('sBonus'),pct(S.stones*STONE_BONUS));
     setT($('sLife'),fmt(S.life)); setT($('sMgr'),L`${S.mgr.filter(Boolean).length} of ${BIZ.length}`);}
   if(saveT>5){saveT=0; save();}
@@ -882,7 +936,7 @@ document.addEventListener('click',e=>{
   const i=+t.dataset.i;
   ({ach:showAch,chest:openChest,surge:tapSurge,crate:openCrate,fish:catchFish,double,mute:()=>{S.mute=!S.mute; drawMute(); save();},
     next:()=>{closeModal(); if(i>=BREAK_FROM) pauseAd('new_business');},
-    tap:()=>tap(i),buy:()=>buy(i),hire:()=>hire(i),upg:()=>upgrade(t.dataset.id),tide,tideGo,wipe,wipeGo,close:closeModal})[t.dataset.act]?.();
+    tap:()=>tap(i),buy:()=>buy(i),hire:()=>hire(i),upg:()=>upgrade(t.dataset.id),tide,tideGo,wipe,wipeGo,pick:()=>pick(t.dataset.id),close:closeModal})[t.dataset.act]?.();
 });
 $('fish').addEventListener('pointerdown',catchFish); // it moves, so don't wait for the finger to lift
 $('modal').addEventListener('click',e=>{if(e.target===$('modal')&&!modalStays)closeModal();});
